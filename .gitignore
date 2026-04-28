@@ -1,0 +1,26 @@
+# Uploads des utilisateurs (pas du code source)
+public/uploads/*
+!public/uploads/.gitkeep
+!public/uploads/soumissions/.gitkeep
+!public/uploads/identites/.gitkeep
+
+# Fichiers de config sensibles (mots de passe, clés API)
+.env
+
+# Fichiers de l'éditeur
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Système
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+
+# Fichier de test temporaire
+public/test.php
+public/debug.php

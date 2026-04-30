@@ -2,12 +2,24 @@
 
 namespace App\Controllers;
 
+use App\Core\View;
+
 class AccueilController
 {
     public function index(): void
     {
-        echo "<h1>🎉 e-Citoyen Niger</h1>";
-        echo "<p>Bienvenue ! Le système fonctionne.</p>";
-        echo "<p><strong>Front Controller + Router + Autoloader = OK</strong></p>";
+        $view = new View();
+        
+        $view->render('accueil', [
+            'titre' => 'e-Citoyen Niger',
+            'message' => 'Bienvenue sur la plateforme nationale de gouvernance citoyenne !',
+            'composants' => [
+                'Front Controller (index.php)',
+                'Router avec matching regex',
+                'Autoloader PSR-4',
+                'Système de vues (templates)',
+                'Connexion BD via PDO Singleton',
+            ],
+        ]);
     }
 }

@@ -1,0 +1,9 @@
+# Active la réécriture d'URL
+RewriteEngine On
+
+# Ne pas réécrire si le fichier ou dossier existe vraiment (CSS, JS, images...)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Redirige TOUTES les autres requêtes vers index.php
+RewriteRule ^(.*)$ index.php [QSA,L]

@@ -1,0 +1,45 @@
+<?php
+
+/**
+ * ===================================================================
+ * Front Controller — Point d'entrée unique de l'application
+ * 
+ * Toutes les requêtes HTTP passent par ce fichier grâce à la
+ * réécriture d'URL configurée dans .htaccess.
+ * ===================================================================
+ */
+
+// 1. Démarrage de la session
+session_start();
+
+// 2. Chargement de l'autoloader
+require __DIR__ . '/../app/Core/Autoloader.php';
+
+use App\Core\Autoloader;
+use App\Core\Router;
+
+Autoloader::register();
+
+// 3. Création du Router
+$router = new Router();
+
+// 4. Définition des routes
+$router->get('/', [App\Controllers\AccueilController::class, 'index']);
+
+// (D'autres routes seront ajoutées ici plus tard)
+
+// 5. Récupération de la méthode HTTP et de l'URI
+$method = $_SERVER['REQUEST_METHOD'];
+$uri = $_SERVER['REQUEST_URI'];
+
+// 6. Si on est dans un sous-dossier (cas WAMP), on retire le préfixe
+$basePath = '/ecitoyen-niger/public';
+if (str_starts_with($uri, $basePath)) {
+    $uri = substr($uri, strlen($basePath));
+}
+if ($uri === '') {
+    $uri = '/';
+}
+
+// 7. Délégation au Router
+$router->dispatch($method, $uri);

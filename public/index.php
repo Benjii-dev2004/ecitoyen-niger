@@ -25,6 +25,14 @@ $router = new Router();
 
 // 4. Définition des routes
 $router->get('/', [App\Controllers\AccueilController::class, 'index']);
+// Routes pour les services
+$router->get('/services', [App\Controllers\ServiceController::class, 'index']);
+$router->get('/services/creer', [App\Controllers\ServiceController::class, 'creer']);
+$router->post('/services', [App\Controllers\ServiceController::class, 'enregistrer']);
+$router->get('/services/{id}', [App\Controllers\ServiceController::class, 'voir']);
+$router->get('/services/{id}/modifier', [App\Controllers\ServiceController::class, 'modifier']);
+$router->post('/services/{id}', [App\Controllers\ServiceController::class, 'mettreAJour']);
+$router->post('/services/{id}/supprimer', [App\Controllers\ServiceController::class, 'supprimer']);
 
 // (D'autres routes seront ajoutées ici plus tard)
 

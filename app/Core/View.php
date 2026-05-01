@@ -8,25 +8,34 @@ class View
 
     public function __construct()
     {
-        // Chemin absolu vers le dossier views/
         $this->viewsPath = __DIR__ . '/../../views/';
     }
 
-    public function render(string $view, array $data = []): void
+    /**
+     * Affiche une vue dans un layout.
+     */
+    public function render(string $vue, array $donnees = [], string $layout = 'layouts/base'): void
     {
-        // Construit le chemin complet du fichier de vue
-        $file = $this->viewsPath . $view . '.php';
+        $fichierVue = $this->viewsPath . $vue . '.php';
 
-        // Vérifie que la vue existe
-        if (!file_exists($file)) {
-            throw new \Exception("Vue introuvable : $file");
+        if (!file_exists($fichierVue)) {
+            throw new \Exception("Vue introuvable : $fichierVue");
         }
 
-        // Transforme le tableau $data en variables individuelles
-        // Exemple : ['nom' => 'Ousmane'] devient $nom = 'Ousmane'
-        extract($data);
+        // Transforme le tableau $donnees en variables
+        extract($donnees);
 
-        // Inclut le fichier de vue (qui peut maintenant utiliser les variables)
-        require $file;
+        // Capture le contenu de la vue dans une variable au lieu de l'afficher
+        ob_start();
+        require $fichierVue;
+        $contenu = ob_get_clean();
+
+        // Charge le layout (qui utilisera $contenu et les autres variables)
+        $fichierLayout = $this->viewsPath . $layout . '.php';
+        if (!file_exists($fichierLayout)) {
+            throw new \Exception("Layout introuvable : $fichierLayout");
+        }
+
+        require $fichierLayout;
     }
 }

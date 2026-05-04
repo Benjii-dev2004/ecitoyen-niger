@@ -33,6 +33,14 @@ $router->get('/services/{id}', [App\Controllers\ServiceController::class, 'voir'
 $router->get('/services/{id}/modifier', [App\Controllers\ServiceController::class, 'modifier']);
 $router->post('/services/{id}', [App\Controllers\ServiceController::class, 'mettreAJour']);
 $router->post('/services/{id}/supprimer', [App\Controllers\ServiceController::class, 'supprimer']);
+// Routes authentification
+$router->get('/login', [App\Controllers\AuthController::class, 'loginForm']);
+$router->post('/login', [App\Controllers\AuthController::class, 'login']);
+$router->post('/logout', [App\Controllers\AuthController::class, 'logout']);
+$router->get('/register', [App\Controllers\AuthController::class, 'registerForm']);
+$router->post('/register', [App\Controllers\AuthController::class, 'register']);
+$router->get('/profil/kyc', [App\Controllers\KycController::class, 'formulaire']);
+$router->post('/profil/kyc', [App\Controllers\KycController::class, 'soumettre']);
 
 // (D'autres routes seront ajoutées ici plus tard)
 

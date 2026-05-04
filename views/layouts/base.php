@@ -111,7 +111,8 @@
 
     <!-- Navigation principale -->
     <nav class="principal">
-        <div class="container mx-auto px-4">
+    <div class="container mx-auto px-4 flex justify-between items-center">
+        <div>
             <a href="/ecitoyen-niger/public/">Accueil</a>
             <a href="/ecitoyen-niger/public/services">Services</a>
             <a href="/ecitoyen-niger/public/doleances">Doléances</a>
@@ -119,7 +120,19 @@
             <a href="/ecitoyen-niger/public/carte">Carte</a>
             <a href="/ecitoyen-niger/public/statistiques">Statistiques</a>
         </div>
-    </nav>
+        <div class="text-sm">
+            <?php if (isset($_SESSION['id_user'])): ?>
+                <span class="mr-3">👤 <?= htmlspecialchars($_SESSION['prenom']) ?> <?= htmlspecialchars($_SESSION['nom']) ?></span>
+                <span class="text-xs text-gray-400 mr-3">(<?= htmlspecialchars($_SESSION['role']) ?>)</span>
+                <form method="POST" action="/ecitoyen-niger/public/logout" class="inline">
+                    <button type="submit" class="text-orange-400 hover:underline">🚪 Déconnexion</button>
+                </form>
+            <?php else: ?>
+                <a href="/ecitoyen-niger/public/login" class="text-orange-400 hover:underline">🔐 Connexion</a>
+            <?php endif; ?>
+        </div>
+    </div>
+</nav>
 
     <!-- Contenu principal injecté ici -->
     <main class="container mx-auto px-4 py-8">

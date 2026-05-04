@@ -20,6 +20,7 @@ class ServiceController extends BaseController
      */
     public function index(): void
     {
+         $this->requireAdmin();
         $services = $this->serviceModel->tousLesEnregistrements();
         $total = $this->serviceModel->compter();
 
@@ -55,6 +56,7 @@ class ServiceController extends BaseController
      */
     public function creer(): void
     {
+         $this->requireAdmin();
         $this->render('services/formulaire', [
             'titre' => 'Créer un nouveau service',
             'service' => null,
@@ -69,6 +71,7 @@ class ServiceController extends BaseController
      */
     public function enregistrer(): void
     {
+         $this->requireAdmin();
         $donnees = [
             'nom' => trim($this->post('nom', '')),
             'description' => trim($this->post('description', '')),

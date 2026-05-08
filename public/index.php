@@ -39,8 +39,11 @@ $router->post('/login', [App\Controllers\AuthController::class, 'login']);
 $router->post('/logout', [App\Controllers\AuthController::class, 'logout']);
 $router->get('/register', [App\Controllers\AuthController::class, 'registerForm']);
 $router->post('/register', [App\Controllers\AuthController::class, 'register']);
+$router->get('/profil', [App\Controllers\ProfilController::class, 'dashboard']);
 $router->get('/profil/kyc', [App\Controllers\KycController::class, 'formulaire']);
 $router->post('/profil/kyc', [App\Controllers\KycController::class, 'soumettre']);
+$router->get('/admin', [App\Controllers\AdminController::class, 'dashboard']);
+$router->get('/agent', [App\Controllers\AgentController::class, 'dashboard']);
 
 // (D'autres routes seront ajoutées ici plus tard)
 

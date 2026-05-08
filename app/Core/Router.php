@@ -60,10 +60,22 @@ class Router
         return '#^' . $pattern . '$#';
     }
 
-    private function notFound(): void
-    {
-        http_response_code(404);
+   private function notFound(): void
+{
+    http_response_code(404);
+
+    try {
+        // Tentative d'affichage de la belle vue stylée (avec layout)
+        $view = new View();
+        $view->render('erreurs/404', [
+            'titre'   => 'Page non trouvée',
+            'message' => "La page que vous cherchez n'existe pas ou a été déplacée.",
+        ]);
+    } catch (\Throwable $e) {
+        // Fallback minimal si la vue ou le layout est cassé
+        // Ne PAS appeler $view->render() ici sous peine de boucle infinie
         echo "<h1>404 - Page non trouvée</h1>";
         echo "<p>L'URL demandée n'existe pas sur ce serveur.</p>";
     }
+}
 }

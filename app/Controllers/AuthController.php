@@ -73,7 +73,8 @@ class AuthController extends BaseController
         $_SESSION['role'] = $user['role'];
 
         // Redirection selon le rôle
-        $this->redirect('/');
+        // Redirection vers le dashboard adapté au rôle
+        $this->redirect($this->urlDashboard($user['role']));
     }
 
     /**
@@ -179,7 +180,7 @@ public function register(): void
     $_SESSION['role'] = 'porteur_projet';
 
     // 5. Redirection vers l'accueil avec un message de bienvenue
-    $this->redirect('/');
+    $this->redirect($this->urlDashboard('porteur_projet'));
 }
 
 /**
@@ -232,5 +233,17 @@ private function validerInscription(array $donnees): ?string
     }
 
     return null; // Tout va bien
+}
+/**
+ * Retourne l'URL du dashboard correspondant au rôle de l'utilisateur.
+ */
+private function urlDashboard(string $role): string
+{
+    return match ($role) {
+        'admin' => '/admin',
+        'agent' => '/agent',
+        'responsable' => '/responsable',
+        default => '/profil', // porteur_projet par défaut
+    };
 }
 }

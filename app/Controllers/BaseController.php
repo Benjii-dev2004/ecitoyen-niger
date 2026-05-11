@@ -80,4 +80,48 @@ protected function requireAdmin(): void
 {
     $this->requireRole(['admin']);
 }
+/**
+     * Génère un token CSRF unique pour le formulaire, et le stocke en session.
+     * Le token est valide pour UNE seule soumission (one-shot).
+     * 
+     * Usage : dans une vue de formulaire :
+     *   <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
+     * 
+     * @return string Token aléatoire de 64 caractères hexadécimaux
+     */
+    protected function genererTokenCsrf(): string
+    {
+        $token = bin2hex(random_bytes(32));
+        $_SESSION['csrf_token'] = $token;
+        return $token;
+    }
+
+    /**
+     * Vérifie que le token CSRF reçu correspond à celui stocké en session.
+     * Si OK : invalide le token (one-shot) et retourne true.
+     * Si KO : retourne false (la requête doit être refusée).
+     * 
+     * @return bool true si valide, false sinon
+     */
+    protected function verifierTokenCsrf(): bool
+    {
+        // Token reçu via POST
+        $tokenRecu = $this->post('csrf_token', '');
+
+        // Token attendu (stocké en session)
+        $tokenAttendu = $_SESSION['csrf_token'] ?? null;
+
+        // Aucun token en session OU pas de token reçu → refus
+        if ($tokenAttendu === null || empty($tokenRecu)) {
+            return false;
+        }
+
+        // Comparaison en temps constant (résistant aux attaques temporelles)
+        $valide = hash_equals($tokenAttendu, $tokenRecu);
+
+        // One-shot : on supprime le token de la session, valide ou non
+        unset($_SESSION['csrf_token']);
+
+        return $valide;
+    }
 }

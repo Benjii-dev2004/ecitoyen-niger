@@ -46,6 +46,10 @@ $router->get('/admin', [App\Controllers\AdminController::class, 'dashboard']);
 $router->get('/agent', [App\Controllers\AgentController::class, 'dashboard']);
 
 // (D'autres routes seront ajoutées ici plus tard)
+// Routes doléances (soumission publique sans inscription)
+$router->get('/doleances/creer', [App\Controllers\DoleanceController::class, 'creer']);
+$router->post('/doleances', [App\Controllers\DoleanceController::class, 'enregistrer']);
+$router->get('/doleances/confirmation', [App\Controllers\DoleanceController::class, 'confirmation']);
 
 // 5. Récupération de la méthode HTTP et de l'URI
 $method = $_SERVER['REQUEST_METHOD'];

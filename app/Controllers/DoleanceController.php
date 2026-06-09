@@ -41,92 +41,121 @@ class DoleanceController extends BaseController
      * URL : POST /doleances
      */
     public function enregistrer(): void
-    {
-        // 1. Récupération des données POST avec nettoyage
-        $donnees = [
-            'contact_nom'       => trim($this->post('contact_nom', '')),
-            'contact_telephone' => trim($this->post('contact_telephone', '')),
-            'contact_email'     => trim(strtolower($this->post('contact_email', ''))),
-            'titre'             => trim($this->post('titre', '')),
-            'description'       => trim($this->post('description', '')),
-            'id_categorie'      => $this->post('id_categorie', null),
-            'region'            => trim($this->post('region', '')),
-            'commune'           => trim($this->post('commune', '')),
-            'quartier'          => trim($this->post('quartier', '')),
-            'urgence'           => $this->post('urgence', 'moyenne'),
-        ];
+{
+    // 1. Récupération des données POST avec nettoyage
+    $donnees = [
+        'contact_nom'       => trim($this->post('contact_nom', '')),
+        'contact_telephone' => trim($this->post('contact_telephone', '')),
+        'contact_email'     => trim(strtolower($this->post('contact_email', ''))),
+        'titre'             => trim($this->post('titre', '')),
+        'description'       => trim($this->post('description', '')),
+        'id_categorie'      => $this->post('id_categorie', null),
+        'region'            => trim($this->post('region', '')),
+        'commune'           => trim($this->post('commune', '')),
+        'quartier'          => trim($this->post('quartier', '')),
+        'urgence'           => $this->post('urgence', 'moyenne'),
+        'latitude'          => trim($this->post('latitude', '')),
+        'longitude'         => trim($this->post('longitude', '')),
+    ];
 
-        // 2. Validation côté serveur
-        $erreur = $this->validerDoleance($donnees);
+    // 2. Validation côté serveur
+    $erreur = $this->validerDoleance($donnees);
 
-        if ($erreur !== null) {
-            // Erreur : on réaffiche le formulaire avec les données et le message
-            $this->render('doleances/creer', [
-                'titre'      => 'Soumettre une doléance',
-                'categories' => $this->categorieModel->listerActivesPourType('doleance'),
-                'regions'    => $this->getRegions(),
-                'donnees'    => $donnees,
-                'erreur'     => $erreur,
-                'csrfToken'  => $this->genererTokenCsrf(),
-            ]);
-            return;
-        }
-
-        // 3. Création de la soumission (table soumissions)
-        $idSoumission = $this->soumissionModel->creer([
-            'type'              => 'doleance',
-            'id_user'           => null, // citoyen anonyme
-            'contact_nom'       => $donnees['contact_nom'],
-            'contact_telephone' => $donnees['contact_telephone'],
-            'contact_email'     => $donnees['contact_email'] ?: null,
-            'titre'             => $donnees['titre'],
-            'description'       => $donnees['description'],
-            'id_categorie'      => (int) $donnees['id_categorie'],
-            'region'            => $donnees['region'],
-            'commune'           => $donnees['commune'] ?: null,
-            'quartier'          => $donnees['quartier'] ?: null,
-            'latitude'          => null, // Leaflet plus tard
-            'longitude'         => null,
+    if ($erreur !== null) {
+        $this->render('doleances/creer', [
+            'titre'      => 'Soumettre une doléance',
+            'categories' => $this->categorieModel->listerActivesPourType('doleance'),
+            'regions'    => $this->getRegions(),
+            'donnees'    => $donnees,
+            'erreur'     => $erreur,
+            'csrfToken'  => $this->genererTokenCsrf(),
         ]);
-
-        if ($idSoumission === false) {
-            $this->render('doleances/creer', [
-                'titre'      => 'Soumettre une doléance',
-                'categories' => $this->categorieModel->listerActivesPourType('doleance'),
-                'regions'    => $this->getRegions(),
-                'donnees'    => $donnees,
-                'erreur'     => "Erreur technique lors de l'enregistrement. Réessayez.",
-                'csrfToken'  => $this->genererTokenCsrf(),
-            ]);
-            return;
-        }
-
-        // 4. Création de la doleance (table doleances, liée à la soumission)
-        $idDoleance = $this->doleanceModel->creer($idSoumission, $donnees['urgence']);
-
-        if ($idDoleance === false) {
-            // Échec : on supprime la soumission orpheline pour ne pas corrompre la BD
-            $this->soumissionModel->supprimer($idSoumission);
-
-            $this->render('doleances/creer', [
-                'titre'      => 'Soumettre une doléance',
-                'categories' => $this->categorieModel->listerActivesPourType('doleance'),
-                'regions'    => $this->getRegions(),
-                'donnees'    => $donnees,
-                'erreur'     => "Erreur technique lors de l'enregistrement. Réessayez.",
-                'csrfToken'  => $this->genererTokenCsrf(),
-            ]);
-            return;
-        }
-
-        // 5. Récupération de la référence générée pour la confirmation
-        $soumission = $this->soumissionModel->trouverParId($idSoumission);
-        $_SESSION['flash_reference'] = $soumission['reference'];
-
-        // 6. Pattern POST-REDIRECT-GET : on redirige vers la page de confirmation
-        $this->redirect('/doleances/confirmation');
+        return;
     }
 
+    // 3. Validation préliminaire des photos (nombre max)
+    $fichiersUploades = [];
+    if (!empty($_FILES['photos']) && !empty($_FILES['photos']['name'][0])) {
+        $fichiersUploades = $this->transposerFichiers($_FILES['photos']);
+
+        if (count($fichiersUploades) > 3) {
+            $this->render('doleances/creer', [
+                'titre'      => 'Soumettre une doléance',
+                'categories' => $this->categorieModel->listerActivesPourType('doleance'),
+                'regions'    => $this->getRegions(),
+                'donnees'    => $donnees,
+                'erreur'     => "Maximum 3 photos autorisées.",
+                'csrfToken'  => $this->genererTokenCsrf(),
+            ]);
+            return;
+        }
+    }
+
+    // 4. Création de la soumission (table soumissions)
+    $idSoumission = $this->soumissionModel->creer([
+        'type'              => 'doleance',
+        'id_user'           => null,
+        'contact_nom'       => $donnees['contact_nom'],
+        'contact_telephone' => $donnees['contact_telephone'],
+        'contact_email'     => $donnees['contact_email'] ?: null,
+        'titre'             => $donnees['titre'],
+        'description'       => $donnees['description'],
+        'id_categorie'      => (int) $donnees['id_categorie'],
+        'region'            => $donnees['region'],
+        'commune'           => $donnees['commune'] ?: null,
+        'quartier'          => $donnees['quartier'] ?: null,
+        'latitude'          => $donnees['latitude'] !== '' ? (float) $donnees['latitude'] : null,
+        'longitude'         => $donnees['longitude'] !== '' ? (float) $donnees['longitude'] : null,
+    ]);
+
+    if ($idSoumission === false) {
+        $this->render('doleances/creer', [
+            'titre'      => 'Soumettre une doléance',
+            'categories' => $this->categorieModel->listerActivesPourType('doleance'),
+            'regions'    => $this->getRegions(),
+            'donnees'    => $donnees,
+            'erreur'     => "Erreur technique lors de l'enregistrement. Réessayez.",
+            'csrfToken'  => $this->genererTokenCsrf(),
+        ]);
+        return;
+    }
+
+    // 5. Création de la doleance (table doleances)
+    $idDoleance = $this->doleanceModel->creer($idSoumission, $donnees['urgence']);
+
+    if ($idDoleance === false) {
+        $this->soumissionModel->supprimer($idSoumission);
+
+        $this->render('doleances/creer', [
+            'titre'      => 'Soumettre une doléance',
+            'categories' => $this->categorieModel->listerActivesPourType('doleance'),
+            'regions'    => $this->getRegions(),
+            'donnees'    => $donnees,
+            'erreur'     => "Erreur technique lors de l'enregistrement. Réessayez.",
+            'csrfToken'  => $this->genererTokenCsrf(),
+        ]);
+        return;
+    }
+
+    // 6. Traitement des photos uploadées (silencieux : on ignore les rejets individuels)
+    if (!empty($fichiersUploades)) {
+        $pieceJointeModel = new \App\Models\PieceJointe();
+        foreach ($fichiersUploades as $fichier) {
+            $donneesFichier = $this->traiterUploadPhoto($fichier);
+            if ($donneesFichier !== false) {
+                $pieceJointeModel->creer($idSoumission, $donneesFichier);
+            }
+            // Si rejet : on ignore silencieusement (le HTML/JS a déjà filtré avant)
+        }
+    }
+
+    // 7. Récupération de la référence pour la confirmation
+    $soumission = $this->soumissionModel->trouverParId($idSoumission);
+    $_SESSION['flash_reference'] = $soumission['reference'];
+
+    // 8. Pattern POST-REDIRECT-GET
+    $this->redirect('/doleances/confirmation');
+}
     /**
      * Valide les données d'une doléance.
      * @return string|null Message d'erreur, ou null si OK
@@ -191,13 +220,7 @@ class DoleanceController extends BaseController
      * Liste centralisée des régions du Niger.
      * Utilisée dans creer() et validerDoleance().
      */
-    private function getRegions(): array
-    {
-        return [
-            'Agadez', 'Diffa', 'Dosso', 'Maradi',
-            'Niamey', 'Tahoua', 'Tillabéri', 'Zinder',
-        ];
-    }
+    
     /**
      * Affiche la page de confirmation après soumission d'une doléance.
      * Lit la référence en session (flash message), puis la supprime.
@@ -295,12 +318,13 @@ class DoleanceController extends BaseController
         ]);
     }
     /**
-     * Affiche la page de détail public d'une doléance.
-     * Accessible à tous (citoyen connecté ou non).
-     * Si la doléance n'existe pas, est rejetée, ou est un projet : 404.
-     * URL : GET /doleances/{id}
-     */
-   public function voir(string $id): void
+ * Valide et déplace UN fichier uploadé vers le dossier des soumissions.
+ * Retourne un tableau prêt pour PieceJointe::creer(), ou false en cas d'erreur.
+ *
+ * @param array $fichier Une entrée de $_FILES transposée (name, type, tmp_name, error, size)
+ * @return array|false   Données pour BD, ou false si rejet
+ */
+public function voir(string $id): void
 {
     // 1. Validation : l'ID doit être un entier strictement positif
     if (!ctype_digit($id) || (int) $id <= 0) {
@@ -331,26 +355,28 @@ class DoleanceController extends BaseController
     $commentaireModel = new \App\Models\Commentaire();
     $commentaires = $commentaireModel->listerPourSoumission((int) $id);
 
-    // 6. Lecture et suppression des flash messages (one-shot)
+    // 6. 🆕 Récupérer les photos liées à la soumission
+    $pieceJointeModel = new \App\Models\PieceJointe();
+    $piecesJointes = $pieceJointeModel->listerPourSoumission((int) $id);
+
+    // 7. Lecture et suppression des flash messages (one-shot)
     $flashSucces = $_SESSION['flash_succes'] ?? null;
     $flashErreur = $_SESSION['flash_erreur'] ?? null;
     unset($_SESSION['flash_succes'], $_SESSION['flash_erreur']);
 
-    // 7. Affichage de la vue détail
+    // 8. Affichage de la vue détail
     $this->render('doleances/detail', [
         'titre'         => $doleance['titre'],
         'doleance'      => $doleance,
         'aDejaSoutenu'  => $aDejaSoutenu,
         'commentaires'  => $commentaires,
+        'piecesJointes' => $piecesJointes,  // 🆕 nouvelle var
         'csrfToken'     => $this->genererTokenCsrf(),
         'flashSucces'   => $flashSucces,
         'flashErreur'   => $flashErreur,
     ]);
 }
-
-    /**
-     * Affiche la page 404 (utilisée quand une doléance n'est pas trouvée).
-     */
+    
     private function notFound(): void
     {
         http_response_code(404);
@@ -479,4 +505,90 @@ class DoleanceController extends BaseController
     }
     return null;
 }
+/**
+     * Affiche le formulaire de recherche par référence.
+     * URL : GET /doleances/suivre
+     */
+    public function suivre(): void
+    {
+        $this->render('doleances/suivre', [
+            'titre' => 'Suivre ma doléance',
+        ]);
+    }
+
+    /**
+     * Recherche une doléance par sa référence et affiche son détail.
+     * Affiche aussi les doléances rejetées (transparence administrative).
+     * URL : POST /doleances/suivre
+     */
+    public function rechercherParReference(): void
+{
+    // 1. Récupération et normalisation de la référence saisie
+    $referenceBrute = (string) $this->post('reference', '');
+    $reference = strtoupper(trim($referenceBrute));
+
+    // 2. Validation : la référence ne peut pas être vide
+    if (empty($reference)) {
+        $this->render('doleances/suivre', [
+            'titre'           => 'Suivre ma doléance',
+            'erreur'          => 'Veuillez saisir une référence.',
+            'referenceSaisie' => $referenceBrute,
+        ]);
+        return;
+    }
+
+    // 3. Recherche en BD
+    $doleance = $this->soumissionModel->trouverParReference($reference);
+
+    // 4. Si rien trouvé → message neutre (anti-énumération)
+    if ($doleance === null) {
+        $this->render('doleances/suivre', [
+            'titre'           => 'Suivre ma doléance',
+            'erreur'          => 'Aucune doléance trouvée avec cette référence. Vérifiez votre saisie.',
+            'referenceSaisie' => $referenceBrute,
+        ]);
+        return;
+    }
+
+    // 5. Doléance trouvée : préparer les données pour la vue détail
+    $aDejaSoutenu = false;
+    if (isset($_SESSION['id_user'])) {
+        $soutienModel = new \App\Models\Soutien();
+        $aDejaSoutenu = $soutienModel->aDejaSoutenu(
+            (int) $_SESSION['id_user'],
+            (int) $doleance['id_soumission']
+        );
+    }
+
+    $commentaireModel = new \App\Models\Commentaire();
+    $commentaires = $commentaireModel->listerPourSoumission(
+        (int) $doleance['id_soumission']
+    );
+
+    // 🆕 Charger aussi les pièces jointes (synchro avec voir())
+    $pieceJointeModel = new \App\Models\PieceJointe();
+    $piecesJointes = $pieceJointeModel->listerPourSoumission(
+        (int) $doleance['id_soumission']
+    );
+
+    $flashSucces = $_SESSION['flash_succes'] ?? null;
+    $flashErreur = $_SESSION['flash_erreur'] ?? null;
+    unset($_SESSION['flash_succes'], $_SESSION['flash_erreur']);
+
+    $this->render('doleances/detail', [
+        'titre'         => $doleance['titre'],
+        'doleance'      => $doleance,
+        'aDejaSoutenu'  => $aDejaSoutenu,
+        'commentaires'  => $commentaires,
+        'piecesJointes' => $piecesJointes,  // 🆕 ajout
+        'csrfToken'     => $this->genererTokenCsrf(),
+        'flashSucces'   => $flashSucces,
+        'flashErreur'   => $flashErreur,
+        'venuParSuivi'  => true,
+    ]);
+}
+    /**
+ * Transpose la structure $_FILES['xxx'] en tableau de fichiers individuels.
+ */
+
 }

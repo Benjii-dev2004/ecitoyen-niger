@@ -62,6 +62,23 @@ $libellesUrgence = [
     <a href="<?= $base ?>/doleances" class="text-orange-600 hover:underline text-sm mb-4 inline-block">
         ← Retour au fil des doléances
     </a>
+    <!-- Bandeau spécifique si doléance rejetée (visible uniquement via suivi) -->
+<?php if (!empty($venuParSuivi) && $doleance['statut'] === 'rejete'): ?>
+    <div class="bg-red-50 border-l-4 border-red-500 rounded-lg p-4 mb-6">
+        <h3 class="font-semibold text-red-900 mb-2">
+            ⚠️ Votre doléance a été rejetée
+        </h3>
+        <p class="text-red-800 text-sm">
+            Cette doléance n'a pas été retenue pour traitement. 
+            Cela peut être dû à un doublon avec un autre signalement, 
+            à un manque d'informations, ou à un motif administratif.
+        </p>
+        <p class="text-red-800 text-sm mt-2">
+            Pour plus d'informations, vous pouvez resoummettre une nouvelle doléance 
+            en précisant davantage le problème.
+        </p>
+    </div>
+<?php endif; ?>
 
     <!-- ============================================ -->
     <!-- EN-TÊTE                                       -->
@@ -117,6 +134,22 @@ $libellesUrgence = [
                 </p>
             </div>
         </div>
+        <!-- ============================================ -->
+        <!-- MINI-CARTE DE LOCALISATION (si coordonnées)   -->
+        <!-- ============================================ -->
+        <?php if (!empty($doleance['latitude']) && !empty($doleance['longitude'])): ?>
+            <div class="mb-6">
+                <h3 class="text-xs uppercase tracking-wide text-gray-500 mb-2">
+                    🗺️ Position sur la carte
+                </h3>
+                <div id="map-detail" 
+                     style="height: 300px;" 
+                     class="rounded border border-gray-300 shadow-sm"
+                     data-lat="<?= htmlspecialchars($doleance['latitude']) ?>"
+                     data-lng="<?= htmlspecialchars($doleance['longitude']) ?>">
+                </div>
+            </div>
+        <?php endif; ?>
 
         <!-- Description complète -->
         <div class="mb-6">
@@ -125,6 +158,33 @@ $libellesUrgence = [
                 <?= htmlspecialchars($doleance['description']) ?>
             </p>
         </div>
+        <!-- ============================================ -->
+        <!-- GALERIE DE PHOTOS (si présentes)              -->
+        <!-- ============================================ -->
+        <?php if (!empty($piecesJointes)): ?>
+            <div class="mb-6">
+                <h3 class="text-xs uppercase tracking-wide text-gray-500 mb-3">
+                    🖼️ Photos
+                    <span class="text-gray-400 normal-case font-normal">
+                        (<?= count($piecesJointes) ?>)
+                    </span>
+                </h3>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <?php foreach ($piecesJointes as $photo): ?>
+                        <a href="<?= $base ?>/<?= htmlspecialchars($photo['chemin']) ?>"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="block group">
+                            <img src="<?= $base ?>/<?= htmlspecialchars($photo['chemin']) ?>"
+                                 alt="Photo illustrant la doléance"
+                                 loading="lazy"
+                                 class="w-full h-40 object-cover rounded border border-gray-300 group-hover:opacity-90 transition">
+                        </a>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        <?php endif; ?>
 
         <!-- Section suivi (si affecté) -->
         <?php if (!empty($doleance['service_nom']) || !empty($doleance['agent_prenom'])): ?>
@@ -308,3 +368,47 @@ function badgeRole(string $role): string {
 </div>
 
 </div>
+<?php
+// ============================================================
+// CSS ET JS LEAFLET — uniquement si on a des coordonnées
+// ============================================================
+if (!empty($doleance['latitude']) && !empty($doleance['longitude'])) {
+    $cssAdditionnel = <<<HTML
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+HTML;
+
+    $scriptAdditionnel = <<<HTML
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+(function () {
+    "use strict";
+
+    const conteneur = document.getElementById("map-detail");
+    if (!conteneur) return;
+
+    const lat = parseFloat(conteneur.dataset.lat);
+    const lng = parseFloat(conteneur.dataset.lng);
+
+    // Initialisation de la carte (non éditable)
+    const carte = L.map("map-detail", {
+        scrollWheelZoom: false,  // Évite de scroller la page accidentellement
+        dragging: true,
+        zoomControl: true
+    }).setView([lat, lng], 15);
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(carte);
+
+    // Marqueur fixe à la position de la doléance
+    L.marker([lat, lng]).addTo(carte)
+        .bindPopup("📍 Localisation signalée")
+        .openPopup();
+
+})();
+</script>
+HTML;
+}
+?>

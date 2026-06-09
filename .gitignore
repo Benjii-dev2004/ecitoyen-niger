@@ -24,3 +24,4 @@ desktop.ini
 # Fichier de test temporaire
 public/test.php
 public/debug.php
+config/database.php

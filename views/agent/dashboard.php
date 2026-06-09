@@ -1,24 +1,50 @@
-<div class="max-w-4xl mx-auto px-4 py-12">
-    <!-- En-tête agent -->
-    <div class="bg-gradient-to-r from-blue-600 to-blue-700 rounded-lg shadow-md p-8 mb-6 text-white">
-        <h1 class="text-3xl font-bold mb-2">
-            👋 Bonjour <?= htmlspecialchars($prenom) ?>
-        </h1>
-        <p class="text-blue-100">
-            Espace Agent — Instruction des soumissions
-        </p>
-    </div>
 
-    <!-- Bandeau placeholder -->
-    <div class="bg-green-50 border-l-4 border-green-500 p-4 rounded">
-        <p class="text-green-800">
-            🚧 <strong>En construction</strong> — Cette page affichera bientôt :
-        </p>
-        <ul class="list-disc list-inside text-green-700 mt-2 ml-4">
-            <li>Soumissions affectées à votre service</li>
-            <li>Vérifications KYC en attente</li>
-            <li>Filtres par statut, catégorie, urgence</li>
-            <li>Historique des actions effectuées</li>
-        </ul>
-    </div>
+<div class="max-w-4xl mx-auto px-4 py-8">
+
+    <h1 class="text-3xl font-bold text-gray-900 mb-1">👋 Bonjour <?= htmlspecialchars($prenom) ?></h1>
+    <p class="text-gray-600 mb-8">
+        Espace agent
+        <?php if (!empty($nomService)): ?>
+            · Service <strong><?= htmlspecialchars($nomService) ?></strong>
+        <?php endif; ?>
+    </p>
+
+    <?php if ($estAffectation): ?>
+        <!-- ===== Dashboard DISPATCHER ===== -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+            <div class="bg-white rounded-lg shadow-sm p-6 text-center">
+                <p class="text-4xl font-bold text-orange-600"><?= (int) $compteurs['a_instruire'] ?></p>
+                <p class="text-gray-600 text-sm mt-1">À instruire</p>
+            </div>
+            <div class="bg-white rounded-lg shadow-sm p-6 text-center">
+                <p class="text-4xl font-bold text-gray-700"><?= (int) $compteurs['nouveaux'] ?></p>
+                <p class="text-gray-600 text-sm mt-1">Nouvelles</p>
+            </div>
+            <div class="bg-white rounded-lg shadow-sm p-6 text-center">
+                <p class="text-4xl font-bold text-blue-600"><?= (int) $compteurs['en_instruction'] ?></p>
+                <p class="text-gray-600 text-sm mt-1">En instruction</p>
+            </div>
+        </div>
+        <a href="<?= $base ?>/agent/soumissions" class="btn-primary">📂 Ouvrir la file d'instruction</a>
+
+    <?php else: ?>
+        <!-- ===== Dashboard SERVICE ===== -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+            <div class="bg-white rounded-lg shadow-sm p-6 text-center">
+                <p class="text-4xl font-bold text-blue-600"><?= (int) $compteurs['a_traiter'] ?></p>
+                <p class="text-gray-600 text-sm mt-1">À traiter</p>
+            </div>
+            <div class="bg-white rounded-lg shadow-sm p-6 text-center">
+                <p class="text-4xl font-bold text-gray-700"><?= (int) $compteurs['affectes'] ?></p>
+                <p class="text-gray-600 text-sm mt-1">Affectés</p>
+            </div>
+            <div class="bg-white rounded-lg shadow-sm p-6 text-center">
+                <p class="text-4xl font-bold text-indigo-600"><?= (int) $compteurs['en_cours'] ?></p>
+                <p class="text-gray-600 text-sm mt-1">En cours</p>
+            </div>
+        </div>
+        <a href="<?= $base ?>/agent/service" class="btn-primary">🏢 Ouvrir ma file de service</a>
+
+    <?php endif; ?>
+
 </div>

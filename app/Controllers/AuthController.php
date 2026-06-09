@@ -40,7 +40,6 @@ class AuthController extends BaseController
         $email = trim($this->post('email', ''));
         $motDePasse = $this->post('mot_de_passe', '');
 
-        // Validation basique
         if (empty($email) || empty($motDePasse)) {
             $this->render('auth/login', [
                 'titre' => 'Connexion',
@@ -50,7 +49,6 @@ class AuthController extends BaseController
             return;
         }
 
-        // Tentative d'authentification
         $user = $this->userModel->authentifier($email, $motDePasse);
 
         if (!$user) {
@@ -62,25 +60,24 @@ class AuthController extends BaseController
             return;
         }
 
-        // Succès : régénération de l'ID de session (sécurité)
         session_regenerate_id(true);
 
-        // Stockage des infos en session
         $_SESSION['id_user'] = $user['id_user'];
         $_SESSION['nom'] = $user['nom'];
         $_SESSION['prenom'] = $user['prenom'];
         $_SESSION['email'] = $user['email'];
         $_SESSION['role'] = $user['role'];
+        $_SESSION['id_service'] = $user['id_service'] ?? null;
 
-        // Redirection selon le rôle
-        // Redirection vers le dashboard adapté au rôle
+        // Nom du service (pour distinguer le dispatcher "Affectation")
+        $_SESSION['nom_service'] = null;
+        if (!empty($user['id_service'])) {
+            $serv = (new \App\Models\Service())->trouverParId((int) $user['id_service']);
+            $_SESSION['nom_service'] = $serv['nom'] ?? null;
+        }
+
         $this->redirect($this->urlDashboard($user['role']));
     }
-
-    /**
-     * Déconnecte l'utilisateur.
-     * URL : POST /logout
-     */
     public function logout(): void
     {
         // Vider la session

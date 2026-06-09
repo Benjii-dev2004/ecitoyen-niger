@@ -22,4 +22,49 @@ class ProfilController extends BaseController
         // 3. Affichage de la vue avec les données
         $this->render('profil/dashboard', $donnees);
     }
+    /**
+ * Liste les doléances soumises par le porteur connecté.
+ * URL : GET /profil/doleances
+ */
+public function mesDoleances(): void
+{
+    // 1. Sécurité : réservé au porteur de projet
+    $this->requireRole(['porteur_projet']);
+
+    // 2. Récupération de l'id du porteur connecté
+    $idUser = (int) $_SESSION['id_user'];
+
+    // 3. Récupération de SES doléances (rejetées incluses)
+    $soumissionModel = new \App\Models\Soumission();
+    $doleances = $soumissionModel->listerParUtilisateur($idUser, 'doleance');
+
+    // 4. Affichage
+    $this->render('profil/doleances', [
+        'titre'     => 'Mes doléances',
+        'doleances' => $doleances,
+    ]);
+}
+
+/**
+ * Liste les projets soumis par le porteur connecté.
+ * URL : GET /profil/projets
+ */
+public function mesProjets(): void
+{
+    // 1. Sécurité : réservé au porteur de projet
+    $this->requireRole(['porteur_projet']);
+
+    // 2. Récupération de l'id du porteur connecté
+    $idUser = (int) $_SESSION['id_user'];
+
+    // 3. Récupération de SES projets (rejetés inclus)
+    $soumissionModel = new \App\Models\Soumission();
+    $projets = $soumissionModel->listerParUtilisateur($idUser, 'projet');
+
+    // 4. Affichage
+    $this->render('profil/projets', [
+        'titre'   => 'Mes projets',
+        'projets' => $projets,
+    ]);
+}
 }

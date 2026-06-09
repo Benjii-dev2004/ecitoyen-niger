@@ -89,6 +89,195 @@ class Soumission extends BaseModel
             return false;
         }
     }
+    /**
+ * Change le statut d'une soumission de façon ATOMIQUE et TRACÉE.
+ * UPDATE du statut + INSERT dans historique_statuts dans une seule transaction :
+ * soit les deux réussissent, soit on rollback intégralement.
+ *
+ * @param int         $idSoumission    La soumission à modifier
+ * @param string      $nouveauStatut   Le statut cible (déjà validé par l'appelant)
+ * @param int|null    $idModificateur  L'agent qui effectue le changement
+ * @param string|null $commentaire     Motif optionnel (ex : raison d'un rejet)
+ * @return bool                        true si succès, false si échec (rollback)
+ */
+public function changerStatut(
+    int $idSoumission,
+    string $nouveauStatut,
+    ?int $idModificateur = null,
+    ?string $commentaire = null
+): bool {
+    try {
+        $this->db->beginTransaction();
+
+        // ÉTAPE 1 : lire l'ancien statut (nécessaire pour la trace)
+        $sqlLecture = "SELECT statut FROM soumissions WHERE id_soumission = :id LIMIT 1";
+        $stmtLecture = $this->db->prepare($sqlLecture);
+        $stmtLecture->execute(['id' => $idSoumission]);
+        $ligne = $stmtLecture->fetch(PDO::FETCH_ASSOC);
+
+        // Soumission introuvable → on annule (rien à modifier)
+        if ($ligne === false) {
+            $this->db->rollBack();
+            return false;
+        }
+
+        $ancienStatut = $ligne['statut'];
+
+        // ÉTAPE 2 : UPDATE du statut dans soumissions
+        $sqlUpdate = "UPDATE soumissions 
+                      SET statut = :statut 
+                      WHERE id_soumission = :id";
+        $stmtUpdate = $this->db->prepare($sqlUpdate);
+        $stmtUpdate->execute([
+            'statut' => $nouveauStatut,
+            'id'     => $idSoumission,
+        ]);
+
+        // ÉTAPE 3 : INSERT de la trace dans historique_statuts
+        $historiqueModel = new HistoriqueStatut();
+        $traceOk = $historiqueModel->creer(
+            $idSoumission,
+            $ancienStatut,
+            $nouveauStatut,
+            $idModificateur,
+            $commentaire
+        );
+
+        // Si la trace a échoué → on annule TOUT (statut + trace)
+        if ($traceOk === false) {
+            $this->db->rollBack();
+            return false;
+        }
+
+        // Les deux écritures ont réussi : on valide
+        $this->db->commit();
+        return true;
+
+    } catch (\Throwable $e) {
+        $this->db->rollBack();
+        return false;
+    }
+}
+/**
+ * Prise en charge d'un dossier par un agent : soumis → en_instruction.
+ * Enregistre AUSSI quel agent s'occupe du dossier (id_agent_instructeur).
+ * Atomique : statut + agent + trace dans une seule transaction.
+ *
+ * @param int         $idSoumission
+ * @param int         $idAgent       L'agent qui prend en charge (= modificateur de la trace)
+ * @param string|null $commentaire   Note optionnelle
+ * @return bool
+ */
+public function prendreEnCharge(int $idSoumission, int $idAgent, ?string $commentaire = null): bool
+{
+    try {
+        $this->db->beginTransaction();
+
+        // Lire l'ancien statut (pour la trace)
+        $stmt = $this->db->prepare("SELECT statut FROM soumissions WHERE id_soumission = :id LIMIT 1");
+        $stmt->execute(['id' => $idSoumission]);
+        $ligne = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($ligne === false) {
+            $this->db->rollBack();
+            return false;
+        }
+        $ancienStatut = $ligne['statut'];
+
+        // UPDATE : statut + agent instructeur
+        $stmtUpd = $this->db->prepare("
+            UPDATE soumissions 
+            SET statut = 'en_instruction', id_agent_instructeur = :agent
+            WHERE id_soumission = :id
+        ");
+        $stmtUpd->execute([
+            'agent' => $idAgent,
+            'id'    => $idSoumission,
+        ]);
+
+        // Trace
+        $historiqueModel = new HistoriqueStatut();
+        $traceOk = $historiqueModel->creer(
+            $idSoumission,
+            $ancienStatut,
+            'en_instruction',
+            $idAgent,
+            $commentaire
+        );
+
+        if ($traceOk === false) {
+            $this->db->rollBack();
+            return false;
+        }
+
+        $this->db->commit();
+        return true;
+
+    } catch (\Throwable $e) {
+        $this->db->rollBack();
+        return false;
+    }
+}
+/**
+ * Affectation d'un dossier à un service : en_instruction → affecte.
+ * Enregistre AUSSI le service choisi (id_service_affecte).
+ * Atomique : statut + service + trace dans une seule transaction.
+ *
+ * @param int         $idSoumission
+ * @param int         $idService     Le service auquel on affecte
+ * @param int         $idAgent       L'agent qui affecte (= modificateur de la trace)
+ * @param string|null $commentaire   Note optionnelle
+ * @return bool
+ */
+public function affecter(int $idSoumission, int $idService, int $idAgent, ?string $commentaire = null): bool
+{
+    try {
+        $this->db->beginTransaction();
+
+        $stmt = $this->db->prepare("SELECT statut FROM soumissions WHERE id_soumission = :id LIMIT 1");
+        $stmt->execute(['id' => $idSoumission]);
+        $ligne = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($ligne === false) {
+            $this->db->rollBack();
+            return false;
+        }
+        $ancienStatut = $ligne['statut'];
+
+        // UPDATE : statut + service affecté
+        $stmtUpd = $this->db->prepare("
+            UPDATE soumissions 
+            SET statut = 'affecte', id_service_affecte = :service
+            WHERE id_soumission = :id
+        ");
+        $stmtUpd->execute([
+            'service' => $idService,
+            'id'      => $idSoumission,
+        ]);
+
+        // Trace
+        $historiqueModel = new HistoriqueStatut();
+        $traceOk = $historiqueModel->creer(
+            $idSoumission,
+            $ancienStatut,
+            'affecte',
+            $idAgent,
+            $commentaire
+        );
+
+        if ($traceOk === false) {
+            $this->db->rollBack();
+            return false;
+        }
+
+        $this->db->commit();
+        return true;
+
+    } catch (\Throwable $e) {
+        $this->db->rollBack();
+        return false;
+    }
+}
 
     /**
      * Génère la référence formatée DOL-2026-00042 ou PRJ-2026-00015.
@@ -121,20 +310,24 @@ class Soumission extends BaseModel
         int $page = 1,
         int $parPage = 20
     ): array {
-        // Calcul du OFFSET à partir du numéro de page
         $offset = max(0, ($page - 1) * $parPage);
 
-        // Filtres optionnels
         $idCategorie = $filtres['id_categorie'] ?? null;
         $statut = $filtres['statut'] ?? null;
 
-        // Choix du tri (whitelist pour sécurité)
         $orderBy = match ($tri) {
             'popularite' => 'nb_soutiens DESC, s.created_at DESC',
             default      => 's.created_at DESC',
         };
 
-        // Construction de la requête
+        // ── NOUVEAU : whitelist du type → table d'extension + colonne métier ──
+        [$tableExtension, $colonneMetier] = match ($type) {
+            'projet'   => ['projets',   'p.organisation_porteuse AS organisation'],
+            default    => ['doleances', 'd.urgence'],
+        };
+        // alias court : 'd' pour doleances, 'p' pour projets (1re lettre)
+        $alias = $tableExtension[0];
+
         $sql = "
             SELECT 
                 s.id_soumission,
@@ -149,10 +342,10 @@ class Soumission extends BaseModel
                 s.contact_nom,
                 s.id_user,
                 c.nom AS categorie_nom,
-                d.urgence,
+                {$colonneMetier},
                 COUNT(DISTINCT sout.id_soutien) AS nb_soutiens
             FROM soumissions s
-            INNER JOIN doleances d ON s.id_soumission = d.id_soumission
+            INNER JOIN {$tableExtension} {$alias} ON s.id_soumission = {$alias}.id_soumission
             LEFT JOIN categories c ON s.id_categorie = c.id_categorie
             LEFT JOIN soutiens sout ON s.id_soumission = sout.id_soumission
             WHERE s.type = :type
@@ -166,7 +359,6 @@ class Soumission extends BaseModel
 
         $statement = $this->db->prepare($sql);
 
-        // Bind manuel des paramètres (LIMIT/OFFSET exigent bindValue avec type)
         $statement->bindValue(':type', $type, PDO::PARAM_STR);
         $statement->bindValue(':id_categorie', $idCategorie, PDO::PARAM_INT);
         $statement->bindValue(':id_categorie_check', $idCategorie, PDO::PARAM_INT);
@@ -178,7 +370,58 @@ class Soumission extends BaseModel
         $statement->execute();
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
+    /**
+ * Liste TOUTES les soumissions d'un utilisateur donné, pour un type donné.
+ * Contrairement à listerPubliques(), inclut les soumissions REJETÉES
+ * (le porteur a le droit de voir le sort de ses propres dossiers).
+ * Pas de pagination ni de filtres : un porteur a peu de soumissions (YAGNI).
+ *
+ * @param int    $idUser  L'utilisateur dont on veut les soumissions
+ * @param string $type    'doleance' ou 'projet'
+ * @return array          Liste des soumissions (vide si aucune)
+ */
+public function listerParUtilisateur(int $idUser, string $type = 'doleance'): array
+{
+    // Whitelist type → table d'extension + colonne métier (même logique que listerPubliques)
+    [$tableExtension, $colonneMetier] = match ($type) {
+        'projet'   => ['projets',   'p.organisation_porteuse AS organisation'],
+        default    => ['doleances', 'd.urgence'],
+    };
+    $alias = $tableExtension[0]; // 'p' ou 'd'
 
+    $sql = "
+        SELECT 
+            s.id_soumission,
+            s.reference,
+            s.titre,
+            s.description,
+            s.region,
+            s.commune,
+            s.quartier,
+            s.statut,
+            s.created_at,
+            s.contact_nom,
+            s.id_user,
+            c.nom AS categorie_nom,
+            {$colonneMetier},
+            COUNT(DISTINCT sout.id_soutien) AS nb_soutiens
+        FROM soumissions s
+        INNER JOIN {$tableExtension} {$alias} ON s.id_soumission = {$alias}.id_soumission
+        LEFT JOIN categories c ON s.id_categorie = c.id_categorie
+        LEFT JOIN soutiens sout ON s.id_soumission = sout.id_soumission
+        WHERE s.type = :type
+          AND s.id_user = :id_user
+        GROUP BY s.id_soumission
+        ORDER BY s.created_at DESC
+    ";
+
+    $statement = $this->db->prepare($sql);
+    $statement->bindValue(':type', $type, PDO::PARAM_STR);
+    $statement->bindValue(':id_user', $idUser, PDO::PARAM_INT);
+    $statement->execute();
+
+    return $statement->fetchAll(PDO::FETCH_ASSOC);
+}
     /**
      * Compte le nombre total de soumissions publiques (pour la pagination).
      * Mêmes filtres que listerPubliques() mais sans LIMIT/OFFSET.
@@ -188,10 +431,17 @@ class Soumission extends BaseModel
         $idCategorie = $filtres['id_categorie'] ?? null;
         $statut = $filtres['statut'] ?? null;
 
+        // ── Whitelist du type → table d'extension (même parade que listerPubliques) ──
+        $tableExtension = match ($type) {
+            'projet' => 'projets',
+            default  => 'doleances',
+        };
+        $alias = $tableExtension[0]; // 'p' ou 'd'
+
         $sql = "
             SELECT COUNT(DISTINCT s.id_soumission) AS total
             FROM soumissions s
-            INNER JOIN doleances d ON s.id_soumission = d.id_soumission
+            INNER JOIN {$tableExtension} {$alias} ON s.id_soumission = {$alias}.id_soumission
             WHERE s.type = :type
               AND s.statut != 'rejete'
               AND (s.id_categorie = :id_categorie OR :id_categorie_check IS NULL)
@@ -209,12 +459,43 @@ class Soumission extends BaseModel
         $resultat = $statement->fetch(PDO::FETCH_ASSOC);
 
         return (int) ($resultat['total'] ?? 0);
-    }
-    /**
+    }/**
      * Récupère une doléance publique par son ID, avec toutes ses données enrichies.
      * Retourne null si la doléance n'existe pas, ou si elle est rejetée
      * (les rejetées ne sont jamais visibles publiquement).
      */
+    /**
+ * Liste les soumissions à instruire par un agent (file de travail).
+ * Tous types confondus (doléances ET projets), statuts 'soumis' + 'en_instruction'.
+ * Tri FIFO : les plus anciennes d'abord (équité administrative).
+ * Pas de JOIN d'extension : une file de travail n'a pas besoin des champs
+ * métier (urgence/budget) ; le type vient de la colonne s.type de la table mère.
+ *
+ * @return array Liste des soumissions à traiter (vide si la file est vide)
+ */
+public function listerAInstruire(): array
+{
+    $sql = "
+        SELECT 
+            s.id_soumission,
+            s.reference,
+            s.type,
+            s.titre,
+            s.statut,
+            s.region,
+            s.created_at,
+            c.nom AS categorie_nom
+        FROM soumissions s
+        LEFT JOIN categories c ON s.id_categorie = c.id_categorie
+        WHERE s.statut IN ('soumis', 'en_instruction')
+        ORDER BY s.created_at ASC
+    ";
+
+    $statement = $this->db->prepare($sql);
+    $statement->execute();
+
+    return $statement->fetchAll(PDO::FETCH_ASSOC);
+}
     public function trouverPubliquePourId(int $idSoumission): ?array
     {
         $sql = "
@@ -260,4 +541,301 @@ class Soumission extends BaseModel
 
         return $resultat ?: null;
     }
+    /**
+ * Récupère un dossier complet pour instruction par un agent.
+ * Contrairement aux méthodes publiques : TOUS types, TOUS statuts (rejetés inclus).
+ * Double LEFT JOIN sur doleances + projets : ramène les champs métier des deux
+ * mondes ; selon s.type, l'un des deux groupes de colonnes est NULL.
+ *
+ * @param int $idSoumission
+ * @return array|null  Le dossier complet, ou null si introuvable
+ */
+public function trouverPourInstruction(int $idSoumission): ?array
+{
+    $sql = "
+        SELECT 
+            s.id_soumission,
+            s.reference,
+            s.type,
+            s.titre,
+            s.description,
+            s.region,
+            s.commune,
+            s.quartier,
+            s.latitude,
+            s.longitude,
+            s.statut,
+            s.contact_nom,
+            s.contact_telephone,
+            s.contact_email,
+            s.id_user,
+            s.id_service_affecte,
+            s.id_agent_instructeur,
+            s.created_at,
+            s.updated_at,
+            c.nom AS categorie_nom,
+            -- Champs spécifiques DOLÉANCE (NULL si projet)
+            d.urgence,
+            -- Champs spécifiques PROJET (NULL si doléance)
+            p.organisation_porteuse,
+            p.budget_estime,
+            p.duree_mois,
+            p.beneficiaires_estimes,
+            p.impact_attendu,
+            p.plan_mise_en_oeuvre,
+            -- Service affecté + agent instructeur (si déjà assignés)
+            serv.nom AS service_nom,
+            agent.prenom AS agent_prenom,
+            agent.nom AS agent_nom
+        FROM soumissions s
+        LEFT JOIN doleances d  ON s.id_soumission = d.id_soumission
+        LEFT JOIN projets p    ON s.id_soumission = p.id_soumission
+        LEFT JOIN categories c ON s.id_categorie = c.id_categorie
+        LEFT JOIN services serv ON s.id_service_affecte = serv.id_service
+        LEFT JOIN users agent   ON s.id_agent_instructeur = agent.id_user
+        WHERE s.id_soumission = :id
+        LIMIT 1
+    ";
+
+    $statement = $this->db->prepare($sql);
+    $statement->execute(['id' => $idSoumission]);
+    $resultat = $statement->fetch(PDO::FETCH_ASSOC);
+
+    return $resultat ?: null;
+}
+    /**
+     * Recherche une doléance par sa référence (DOL-YYYY-XXXXX).
+     * 
+     * IMPORTANT : Cette méthode N'EXCLUT PAS les doléances rejetées,
+     * contrairement à trouverPubliquePourId. C'est volontaire :
+     * elle est destinée au suivi citoyen, qui a le droit de consulter
+     * l'état de sa propre doléance, même rejetée.
+     * 
+     * La sécurité repose sur le fait que la référence est :
+     *   - Personnelle au soumetteur (donnée uniquement à lui)
+     *   - Imprévisible (5 chiffres + année = nombreuses combinaisons)
+     *   - Jamais exposée publiquement (pas dans le fil)
+     * 
+     * @param string $reference Référence formatée (déjà normalisée par le contrôleur)
+     * @return array|null Données enrichies de la doléance, ou null si introuvable
+     */
+    public function trouverParReference(string $reference): ?array
+    {
+        $sql = "
+            SELECT 
+                s.id_soumission,
+                s.reference,
+                s.titre,
+                s.description,
+                s.region,
+                s.commune,
+                s.quartier,
+                s.latitude,
+                s.longitude,
+                s.statut,
+                s.contact_nom,
+                s.id_user,
+                s.id_service_affecte,
+                s.id_agent_instructeur,
+                s.created_at,
+                s.updated_at,
+                c.nom AS categorie_nom,
+                d.urgence,
+                serv.nom AS service_nom,
+                agent.prenom AS agent_prenom,
+                agent.nom AS agent_nom,
+                COUNT(DISTINCT sout.id_soutien) AS nb_soutiens
+            FROM soumissions s
+            INNER JOIN doleances d ON s.id_soumission = d.id_soumission
+            LEFT JOIN categories c ON s.id_categorie = c.id_categorie
+            LEFT JOIN services serv ON s.id_service_affecte = serv.id_service
+            LEFT JOIN users agent ON s.id_agent_instructeur = agent.id_user
+            LEFT JOIN soutiens sout ON s.id_soumission = sout.id_soumission
+            WHERE s.reference = :reference
+              AND s.type = 'doleance'
+            GROUP BY s.id_soumission
+            LIMIT 1
+        ";
+
+        $statement = $this->db->prepare($sql);
+        $statement->execute(['reference' => $reference]);
+        $resultat = $statement->fetch(PDO::FETCH_ASSOC);
+
+        return $resultat ?: null;
+    }
+    /**
+     * Recherche un PROJET public par son ID (page détail via clic sur le fil).
+     * Exclut les projets rejetés (cachés du public).
+     * Duplication assumée de trouverPubliquePourId : clarté d'intention
+     * (6 colonnes métier projet différentes de la doléance).
+     *
+     * @param int $idSoumission
+     * @return array|null
+     */
+    public function trouverProjetPublicPourId(int $idSoumission): ?array
+    {
+        $sql = "
+            SELECT 
+                s.id_soumission,
+                s.reference,
+                s.titre,
+                s.description,
+                s.region,
+                s.commune,
+                s.quartier,
+                s.latitude,
+                s.longitude,
+                s.statut,
+                s.contact_nom,
+                s.id_user,
+                s.id_service_affecte,
+                s.id_agent_instructeur,
+                s.created_at,
+                s.updated_at,
+                c.nom AS categorie_nom,
+                p.organisation_porteuse,
+                p.budget_estime,
+                p.duree_mois,
+                p.beneficiaires_estimes,
+                p.impact_attendu,
+                p.plan_mise_en_oeuvre,
+                serv.nom AS service_nom,
+                agent.prenom AS agent_prenom,
+                agent.nom AS agent_nom,
+                COUNT(DISTINCT sout.id_soutien) AS nb_soutiens
+            FROM soumissions s
+            INNER JOIN projets p ON s.id_soumission = p.id_soumission
+            LEFT JOIN categories c ON s.id_categorie = c.id_categorie
+            LEFT JOIN services serv ON s.id_service_affecte = serv.id_service
+            LEFT JOIN users agent ON s.id_agent_instructeur = agent.id_user
+            LEFT JOIN soutiens sout ON s.id_soumission = sout.id_soumission
+            WHERE s.id_soumission = :id
+              AND s.type = 'projet'
+              AND s.statut != 'rejete'
+            GROUP BY s.id_soumission
+            LIMIT 1
+        ";
+
+        $statement = $this->db->prepare($sql);
+        $statement->execute(['id' => $idSoumission]);
+        $resultat = $statement->fetch(PDO::FETCH_ASSOC);
+
+        return $resultat ?: null;
+    }
+
+    /**
+     * Recherche un PROJET par sa référence (PRJ-YYYY-XXXXX), pour le suivi citoyen.
+     * N'EXCLUT PAS les projets rejetés : le porteur a le droit de suivre
+     * l'état de son propre projet, même rejeté (même logique que la doléance).
+     * Sécurité : la référence est personnelle, imprévisible, jamais exposée publiquement.
+     *
+     * @param string $reference Référence déjà normalisée par le contrôleur
+     * @return array|null
+     */
+    public function trouverProjetParReference(string $reference): ?array
+    {
+        $sql = "
+            SELECT 
+                s.id_soumission,
+                s.reference,
+                s.titre,
+                s.description,
+                s.region,
+                s.commune,
+                s.quartier,
+                s.latitude,
+                s.longitude,
+                s.statut,
+                s.contact_nom,
+                s.id_user,
+                s.id_service_affecte,
+                s.id_agent_instructeur,
+                s.created_at,
+                s.updated_at,
+                c.nom AS categorie_nom,
+                p.organisation_porteuse,
+                p.budget_estime,
+                p.duree_mois,
+                p.beneficiaires_estimes,
+                p.impact_attendu,
+                p.plan_mise_en_oeuvre,
+                serv.nom AS service_nom,
+                agent.prenom AS agent_prenom,
+                agent.nom AS agent_nom,
+                COUNT(DISTINCT sout.id_soutien) AS nb_soutiens
+            FROM soumissions s
+            INNER JOIN projets p ON s.id_soumission = p.id_soumission
+            LEFT JOIN categories c ON s.id_categorie = c.id_categorie
+            LEFT JOIN services serv ON s.id_service_affecte = serv.id_service
+            LEFT JOIN users agent ON s.id_agent_instructeur = agent.id_user
+            LEFT JOIN soutiens sout ON s.id_soumission = sout.id_soumission
+            WHERE s.reference = :reference
+              AND s.type = 'projet'
+            GROUP BY s.id_soumission
+            LIMIT 1
+        ";
+
+        $statement = $this->db->prepare($sql);
+        $statement->execute(['reference' => $reference]);
+        $resultat = $statement->fetch(PDO::FETCH_ASSOC);
+
+        return $resultat ?: null;
+    }
+    /**
+ * Liste les dossiers affectés à un service donné (file de travail du service).
+ * Statuts actifs uniquement : affecte, valide, en_cours. FIFO.
+ *
+ * @param int $idService
+ * @return array
+ */
+public function listerParService(int $idService): array
+{
+    $sql = "
+        SELECT 
+            s.id_soumission, s.reference, s.type, s.titre, s.statut,
+            s.region, s.created_at,
+            c.nom AS categorie_nom
+        FROM soumissions s
+        LEFT JOIN categories c ON s.id_categorie = c.id_categorie
+        WHERE s.id_service_affecte = :id_service
+          AND s.statut IN ('affecte', 'valide', 'en_cours')
+        ORDER BY s.created_at ASC
+    ";
+    $statement = $this->db->prepare($sql);
+    $statement->bindValue(':id_service', $idService, PDO::PARAM_INT);
+    $statement->execute();
+    return $statement->fetchAll(PDO::FETCH_ASSOC);
+}
+/**
+ * Compte les soumissions par statut (pour les dashboards).
+ * @param array $statuts        Liste de statuts à compter
+ * @param int|null $idService   Si fourni, limite au service affecté
+ * @return int
+ */
+public function compterParStatuts(array $statuts, ?int $idService = null): int
+{
+    if (empty($statuts)) {
+        return 0;
+    }
+
+    // Placeholders dynamiques sûrs : :s0, :s1... (le nombre vient de nous, pas de l'utilisateur)
+    $placeholders = [];
+    $params = [];
+    foreach (array_values($statuts) as $i => $statut) {
+        $placeholders[] = ":s{$i}";
+        $params["s{$i}"] = $statut;
+    }
+    $listeIn = implode(', ', $placeholders);
+
+    $sql = "SELECT COUNT(*) FROM soumissions WHERE statut IN ({$listeIn})";
+
+    if ($idService !== null) {
+        $sql .= " AND id_service_affecte = :id_service";
+        $params['id_service'] = $idService;
+    }
+
+    $statement = $this->db->prepare($sql);
+    $statement->execute($params);
+    return (int) $statement->fetchColumn();
+}
 }

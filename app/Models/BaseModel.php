@@ -9,6 +9,7 @@ abstract class BaseModel
 {
     protected PDO $db;
     protected string $table;
+    protected ?string $cleePrimaire = null;   // 🆕 PK explicite ; null = fallback rtrim 
 
     public function __construct()
     {
@@ -29,21 +30,22 @@ abstract class BaseModel
      * Récupère un enregistrement par son id.
      */
     public function trouverParId(int $id): ?array
-    {
-        $colonneId = 'id_' . rtrim($this->table, 's');
-        $sql = "SELECT * FROM {$this->table} WHERE {$colonneId} = :id LIMIT 1";
-        $statement = $this->db->prepare($sql);
-        $statement->execute(['id' => $id]);
-        $resultat = $statement->fetch(PDO::FETCH_ASSOC);
-        return $resultat ?: null;
-    }
+{
+    // PK déclarée par la fille, sinon fallback historique (rtrim du 's' final)
+    $colonneId = $this->cleePrimaire ?? ('id_' . rtrim($this->table, 's'));
+    $sql = "SELECT * FROM {$this->table} WHERE {$colonneId} = :id LIMIT 1";
+    $statement = $this->db->prepare($sql);
+    $statement->execute(['id' => $id]);
+    $resultat = $statement->fetch(PDO::FETCH_ASSOC);
+    return $resultat ?: null;
+}
 
     /**
      * Supprime un enregistrement par son id.
      */
     public function supprimer(int $id): bool
     {
-        $colonneId = 'id_' . rtrim($this->table, 's');
+         $colonneId = $this->cleePrimaire ?? ('id_' . rtrim($this->table, 's'));
         $sql = "DELETE FROM {$this->table} WHERE {$colonneId} = :id";
         $statement = $this->db->prepare($sql);
         return $statement->execute(['id' => $id]);

@@ -44,6 +44,7 @@ $router->get('/profil/kyc', [App\Controllers\KycController::class, 'formulaire']
 $router->post('/profil/kyc', [App\Controllers\KycController::class, 'soumettre']);
 $router->get('/admin', [App\Controllers\AdminController::class, 'dashboard']);
 $router->get('/agent', [App\Controllers\AgentController::class, 'dashboard']);
+$router->get('/responsable', [App\Controllers\ResponsableController::class, 'dashboard']);
 $router->get('/agent/soumissions', [App\Controllers\AgentController::class, 'soumissions']);
 $router->get('/agent/service', [App\Controllers\AgentController::class, 'service']);
 $router->post('/agent/service/{id}/traiter',    [App\Controllers\AgentController::class, 'executerService']);
@@ -75,6 +76,8 @@ $router->post('/projets/{id}/soutenir',  [App\Controllers\ProjetController::clas
 $router->post('/projets/{id}/commenter', [App\Controllers\ProjetController::class, 'commenter']);
 $router->get('/projets/{id}', [App\Controllers\ProjetController::class, 'voir']);
 
+$router->get('/responsable/equipe',      [App\Controllers\ResponsableController::class, 'equipe']);
+$router->get('/responsable/soumissions', [App\Controllers\ResponsableController::class, 'soumissions']);
 
 // 5. Récupération de la méthode HTTP et de l'URI
 $method = $_SERVER['REQUEST_METHOD'];

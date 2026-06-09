@@ -199,9 +199,9 @@ $estPageAuth = str_contains($uriActuelle, '/login')
                         case 'responsable': ?>
                             <!-- Menu Responsable -->
                             <a href="<?= $base ?>/responsable">Tableau de bord</a>
-                            <a href="<?= $base ?>/responsable/validations">Soumissions à valider</a>
+                            <a href="<?= $base ?>/responsable/soumissions">Dossiers du service</a>
                             <a href="<?= $base ?>/responsable/equipe">Mon équipe</a>
-                            <a href="<?= $base ?>/responsable/statistiques">Statistiques</a>
+                            <!-- <a href="<?= $base ?>/responsable/statistiques">Statistiques</a>-->
                             <a href="<?= $base ?>/doleances">Doléances</a>
                             <a href="<?= $base ?>/projets">Projets</a>
                             <?php break;

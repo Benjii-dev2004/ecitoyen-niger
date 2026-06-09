@@ -838,4 +838,26 @@ public function compterParStatuts(array $statuts, ?int $idService = null): int
     $statement->execute($params);
     return (int) $statement->fetchColumn();
 }
+/**
+ * Liste TOUS les dossiers d'un service (tous statuts), pour la supervision responsable.
+ * Contrairement à listerParService() qui ne montre que la file active.
+ *
+ * @param int $idService
+ * @return array
+ */
+public function listerToutParService(int $idService): array
+{
+    $sql = "
+        SELECT s.id_soumission, s.reference, s.type, s.titre, s.statut,
+               s.region, s.created_at, c.nom AS categorie_nom
+        FROM soumissions s
+        LEFT JOIN categories c ON s.id_categorie = c.id_categorie
+        WHERE s.id_service_affecte = :id_service
+        ORDER BY s.created_at DESC
+    ";
+    $statement = $this->db->prepare($sql);
+    $statement->bindValue(':id_service', $idService, PDO::PARAM_INT);
+    $statement->execute();
+    return $statement->fetchAll(PDO::FETCH_ASSOC);
+}
 }

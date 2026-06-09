@@ -78,4 +78,26 @@ class User extends BaseModel
         }
         return false;
     }
+    /**
+ * Liste les utilisateurs rattachés à un service donné.
+ * Utilisé par le responsable pour superviser son équipe.
+ * Exclut les comptes désactivés (actif = FALSE) et le mot de passe.
+ *
+ * @param int $idService
+ * @return array
+ */
+public function listerParService(int $idService): array
+{
+    $sql = "
+        SELECT id_user, nom, prenom, email, telephone, role, actif, created_at
+        FROM users
+        WHERE id_service = :id_service
+          AND actif = TRUE
+        ORDER BY role DESC, nom ASC
+    ";
+    $statement = $this->db->prepare($sql);
+    $statement->bindValue(':id_service', $idService, PDO::PARAM_INT);
+    $statement->execute();
+    return $statement->fetchAll(PDO::FETCH_ASSOC);
+}
 }

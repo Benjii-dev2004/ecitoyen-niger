@@ -56,6 +56,16 @@ protected function requireAuth(): void
         $this->redirect('/login');
         exit;
     }
+
+    // Obligation de changer le mot de passe (1re connexion d'un compte créé par l'admin) :
+    // on bloque l'accès à tout, SAUF la page de changement elle-même et la déconnexion.
+    if (!empty($_SESSION['doit_changer_mdp'])) {
+        $uri = $_SERVER['REQUEST_URI'] ?? '';
+        if (!str_contains($uri, '/profil/mot-de-passe') && !str_contains($uri, '/logout')) {
+            $this->redirect('/profil/mot-de-passe');
+            exit;
+        }
+    }
 }
 
 /**
@@ -124,13 +134,13 @@ protected function requireKycValide(): void
         'rejete' => [
             'KYC rejeté',
             "Votre dossier KYC a été rejeté. Veuillez consulter les détails dans votre tableau de bord et soumettre un nouveau dossier.",
-            '/kyc/soumettre',
+            '/profil/kyc',
             'Soumettre un nouveau KYC',
         ],
         default => [ // null = aucun KYC soumis
             'Vérification d\'identité requise',
             "Pour soumettre un projet citoyen, vous devez d'abord faire vérifier votre identité (KYC). C'est une étape obligatoire et rapide.",
-            '/kyc/soumettre',
+            '/profil/kyc',
             'Soumettre mon KYC',
         ],
     };
@@ -155,15 +165,21 @@ protected function requireKycValide(): void
      */
     protected function genererTokenCsrf(): string
     {
-        $token = bin2hex(random_bytes(32));
-        $_SESSION['csrf_token'] = $token;
-        return $token;
+        // Token stable pour toute la session (patron OWASP « Synchronizer Token »).
+        // On ne régénère PAS à chaque affichage : sinon un re-rendu intermédiaire
+        // (bouton Précédent, 2e onglet) périme le token des pages déjà ouvertes
+        // et provoque « Session expirée » au clic suivant.
+        if (empty($_SESSION['csrf_token'])) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        }
+        return $_SESSION['csrf_token'];
     }
 
     /**
      * Vérifie que le token CSRF reçu correspond à celui stocké en session.
-     * Si OK : invalide le token (one-shot) et retourne true.
-     * Si KO : retourne false (la requête doit être refusée).
+     * Le token est persistant (par session), pas one-shot : il reste valide
+     * tant que la session dure.
+     * Si OK : retourne true. Si KO : retourne false (requête refusée).
      * 
      * @return bool true si valide, false sinon
      */
@@ -183,9 +199,9 @@ protected function requireKycValide(): void
         // Comparaison en temps constant (résistant aux attaques temporelles)
         $valide = hash_equals($tokenAttendu, $tokenRecu);
 
-        // One-shot : on supprime le token de la session, valide ou non
-        unset($_SESSION['csrf_token']);
-
+        // Token persistant par session : on NE le supprime PAS après usage.
+        // Il reste valide tant que la session dure, ce qui évite les faux
+        // « Session expirée » (bouton Précédent, 2e onglet, re-soumission).
         return $valide;
     }
     protected function traiterUploadPhoto(array $fichier): array|false
@@ -259,6 +275,16 @@ protected function requireKycValide(): void
 protected function estServiceAffectation(): bool
 {
     return ($_SESSION['nom_service'] ?? '') === 'Affectation';
+}
+/**
+ * True si l'utilisateur connecté peut vérifier les KYC :
+ * admin OU agent du service dispatcher "Affectation".
+ * (cf. CLAUDE.md §9.1 : vérificateurs = agents service Affectation + admin)
+ */
+protected function estVerificateurKyc(): bool
+{
+    $role = $_SESSION['role'] ?? '';
+    return $role === 'admin' || ($role === 'agent' && $this->estServiceAffectation());
 }
 protected function transposerFichiers(array $filesEntry): array
 {

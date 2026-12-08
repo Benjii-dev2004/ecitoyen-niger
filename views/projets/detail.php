@@ -59,7 +59,7 @@ $porteurAffiche = !empty($projet['organisation_porteuse'])
     <?php if (!empty($venuParSuivi) && $projet['statut'] === 'rejete'): ?>
         <div class="bg-red-50 border-l-4 border-red-500 rounded-lg p-4 mb-6">
             <h3 class="font-semibold text-red-900 mb-2">
-                ⚠️ Votre projet a été rejeté
+                Votre projet a été rejeté
             </h3>
             <p class="text-red-800 text-sm">
                 Ce projet n'a pas été retenu. Cela peut être dû à un dossier incomplet,
@@ -75,7 +75,7 @@ $porteurAffiche = !empty($projet['organisation_porteuse'])
     <!-- ============================================ -->
     <!-- EN-TÊTE                                       -->
     <!-- ============================================ -->
-    <article class="bg-white rounded-lg shadow-md p-6 md:p-8 mb-6">
+    <article class="bg-white rounded-xl shadow-md p-6 md:p-8 mb-6">
 
         <!-- Référence + badge statut (pas d'urgence pour les projets) -->
         <div class="flex flex-wrap items-center gap-2 mb-4 text-sm">
@@ -105,7 +105,7 @@ $porteurAffiche = !empty($projet['organisation_porteuse'])
         <!-- Métadonnées -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 pb-6 border-b">
             <div>
-                <h3 class="text-xs uppercase tracking-wide text-gray-500 mb-1">📍 Localisation</h3>
+                <h3 class="text-xs uppercase tracking-wide text-gray-500 mb-1">Localisation</h3>
                 <p class="text-gray-800">
                     <?= htmlspecialchars($projet['region']) ?>
                     <?php if (!empty($projet['commune'])): ?>
@@ -117,7 +117,7 @@ $porteurAffiche = !empty($projet['organisation_porteuse'])
                 </p>
             </div>
             <div>
-                <h3 class="text-xs uppercase tracking-wide text-gray-500 mb-1">🏷️ Catégorie</h3>
+                <h3 class="text-xs uppercase tracking-wide text-gray-500 mb-1">Catégorie</h3>
                 <p class="text-gray-800">
                     <?= htmlspecialchars($projet['categorie_nom'] ?? 'Sans catégorie') ?>
                 </p>
@@ -125,7 +125,7 @@ $porteurAffiche = !empty($projet['organisation_porteuse'])
         </div>
 
         <!-- ============================================ -->
-        <!-- 🆕 CARACTÉRISTIQUES DU PROJET                 -->
+        <!-- CARACTÉRISTIQUES DU PROJET                 -->
         <!-- Affichage conditionnel : chaque champ est optionnel -->
         <!-- ============================================ -->
         <?php
@@ -137,19 +137,19 @@ $porteurAffiche = !empty($projet['organisation_porteuse'])
         ?>
         <?php if ($aDesInfosProjet): ?>
             <div class="bg-green-50 border border-green-200 rounded-lg p-5 mb-6">
-                <h3 class="font-semibold text-green-900 mb-4">🌱 Caractéristiques du projet</h3>
+                <h3 class="font-semibold text-green-900 mb-4">Caractéristiques du projet</h3>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
 
                     <?php if (!empty($projet['organisation_porteuse'])): ?>
                         <div>
-                            <p class="text-xs uppercase tracking-wide text-green-700 mb-1">🏢 Organisation porteuse</p>
+                            <p class="text-xs uppercase tracking-wide text-green-700 mb-1">Organisation porteuse</p>
                             <p class="text-gray-800"><?= htmlspecialchars($projet['organisation_porteuse']) ?></p>
                         </div>
                     <?php endif; ?>
 
                     <?php if (!empty($projet['budget_estime'])): ?>
                         <div>
-                            <p class="text-xs uppercase tracking-wide text-green-700 mb-1">💰 Budget estimé</p>
+                            <p class="text-xs uppercase tracking-wide text-green-700 mb-1">Budget estimé</p>
                             <p class="text-gray-800">
                                 <?= number_format((float) $projet['budget_estime'], 0, ',', ' ') ?> XOF
                             </p>
@@ -158,7 +158,7 @@ $porteurAffiche = !empty($projet['organisation_porteuse'])
 
                     <?php if (!empty($projet['duree_mois'])): ?>
                         <div>
-                            <p class="text-xs uppercase tracking-wide text-green-700 mb-1">⏱️ Durée estimée</p>
+                            <p class="text-xs uppercase tracking-wide text-green-700 mb-1">Durée estimée</p>
                             <p class="text-gray-800">
                                 <?= (int) $projet['duree_mois'] ?> mois
                             </p>
@@ -167,7 +167,7 @@ $porteurAffiche = !empty($projet['organisation_porteuse'])
 
                     <?php if (!empty($projet['beneficiaires_estimes'])): ?>
                         <div>
-                            <p class="text-xs uppercase tracking-wide text-green-700 mb-1">👥 Bénéficiaires estimés</p>
+                            <p class="text-xs uppercase tracking-wide text-green-700 mb-1">Bénéficiaires estimés</p>
                             <p class="text-gray-800">
                                 <?= number_format((int) $projet['beneficiaires_estimes'], 0, ',', ' ') ?> personnes
                             </p>
@@ -184,7 +184,7 @@ $porteurAffiche = !empty($projet['organisation_porteuse'])
         <?php if (!empty($projet['latitude']) && !empty($projet['longitude'])): ?>
             <div class="mb-6">
                 <h3 class="text-xs uppercase tracking-wide text-gray-500 mb-2">
-                    🗺️ Position sur la carte
+                    Position sur la carte
                 </h3>
                 <div id="map-detail"
                      style="height: 300px;"
@@ -197,26 +197,26 @@ $porteurAffiche = !empty($projet['organisation_porteuse'])
 
         <!-- Description complète -->
         <div class="mb-6">
-            <h3 class="text-xs uppercase tracking-wide text-gray-500 mb-2">📝 Description</h3>
+            <h3 class="text-xs uppercase tracking-wide text-gray-500 mb-2">Description</h3>
             <p class="text-gray-800 whitespace-pre-line leading-relaxed">
                 <?= htmlspecialchars($projet['description']) ?>
             </p>
         </div>
 
-        <!-- 🆕 Impact attendu (texte long, hors encadré) -->
+        <!-- Impact attendu (texte long, hors encadré) -->
         <?php if (!empty($projet['impact_attendu'])): ?>
             <div class="mb-6">
-                <h3 class="text-xs uppercase tracking-wide text-gray-500 mb-2">🎯 Impact attendu</h3>
+                <h3 class="text-xs uppercase tracking-wide text-gray-500 mb-2">Impact attendu</h3>
                 <p class="text-gray-800 whitespace-pre-line leading-relaxed">
                     <?= htmlspecialchars($projet['impact_attendu']) ?>
                 </p>
             </div>
         <?php endif; ?>
 
-        <!-- 🆕 Plan de mise en œuvre (texte long, hors encadré) -->
+        <!-- Plan de mise en œuvre (texte long, hors encadré) -->
         <?php if (!empty($projet['plan_mise_en_oeuvre'])): ?>
             <div class="mb-6">
-                <h3 class="text-xs uppercase tracking-wide text-gray-500 mb-2">🗂️ Plan de mise en œuvre</h3>
+                <h3 class="text-xs uppercase tracking-wide text-gray-500 mb-2">Plan de mise en œuvre</h3>
                 <p class="text-gray-800 whitespace-pre-line leading-relaxed">
                     <?= htmlspecialchars($projet['plan_mise_en_oeuvre']) ?>
                 </p>
@@ -229,7 +229,7 @@ $porteurAffiche = !empty($projet['organisation_porteuse'])
         <?php if (!empty($piecesJointes)): ?>
             <div class="mb-6">
                 <h3 class="text-xs uppercase tracking-wide text-gray-500 mb-3">
-                    🖼️ Photos
+                    Photos
                     <span class="text-gray-400 normal-case font-normal">
                         (<?= count($piecesJointes) ?>)
                     </span>
@@ -254,7 +254,7 @@ $porteurAffiche = !empty($projet['organisation_porteuse'])
         <!-- Section suivi (si affecté) -->
         <?php if (!empty($projet['service_nom']) || !empty($projet['agent_prenom'])): ?>
             <div class="bg-blue-50 border-l-4 border-blue-400 rounded p-4 mb-6">
-                <h3 class="font-semibold text-blue-900 mb-2">📌 Suivi du dossier</h3>
+                <h3 class="font-semibold text-blue-900 mb-2 inline-flex items-center gap-2"><?= icone('info', 'w-4 h-4') ?> Suivi du dossier</h3>
                 <div class="space-y-1 text-sm text-blue-800">
                     <?php if (!empty($projet['service_nom'])): ?>
                         <p>
@@ -272,7 +272,7 @@ $porteurAffiche = !empty($projet['organisation_porteuse'])
             </div>
         <?php else: ?>
             <div class="bg-gray-50 border-l-4 border-gray-300 rounded p-4 mb-6 text-sm text-gray-600">
-                ⏳ Ce projet n'a pas encore été affecté à un service.
+                Ce projet n'a pas encore été affecté à un service.
             </div>
         <?php endif; ?>
 
@@ -280,7 +280,7 @@ $porteurAffiche = !empty($projet['organisation_porteuse'])
         <div class="flex flex-wrap items-center justify-between gap-3 pt-6 border-t">
             <div class="text-lg">
                 <span class="font-bold text-green-600">
-                    👍 <?= (int) $projet['nb_soutiens'] ?>
+                    <?= (int) $projet['nb_soutiens'] ?>
                 </span>
                 <span class="text-gray-600">
                     soutien<?= $projet['nb_soutiens'] > 1 ? 's' : '' ?>
@@ -294,11 +294,11 @@ $porteurAffiche = !empty($projet['organisation_porteuse'])
                     <?php if ($aDejaSoutenu): ?>
                         <button type="submit"
                                 class="bg-green-100 text-green-700 border border-green-300 px-4 py-2 rounded font-medium hover:bg-green-200 transition">
-                            ✅ Vous soutenez — Retirer
+                            Vous soutenez — Retirer
                         </button>
                     <?php else: ?>
                         <button type="submit" class="btn-primary">
-                            👍 Soutenir ce projet
+                            Soutenir ce projet
                         </button>
                     <?php endif; ?>
                 </form>
@@ -306,7 +306,7 @@ $porteurAffiche = !empty($projet['organisation_porteuse'])
                 <button type="button"
                         onclick="ouvrirModalConnexion('Pour soutenir ce projet, vous devez être connecté ou créer un compte.')"
                         class="btn-primary">
-                    👍 Soutenir ce projet
+                    Soutenir ce projet
                 </button>
             <?php endif; ?>
         </div>
@@ -331,9 +331,9 @@ $porteurAffiche = !empty($projet['organisation_porteuse'])
     <!-- ============================================ -->
     <!-- SECTION COMMENTAIRES                          -->
     <!-- ============================================ -->
-    <div id="commentaires" class="bg-white rounded-lg shadow-sm p-6">
-        <h2 class="text-xl font-semibold text-gray-900 mb-4">
-            💬 Commentaires
+    <div id="commentaires" class="bg-white rounded-xl shadow-sm p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4 inline-flex items-center gap-2">
+            <?= icone('chat', 'w-5 h-5') ?> Commentaires
             <span class="text-base font-normal text-gray-500">
                 (<?= count($commentaires) ?>)
             </span>
@@ -342,13 +342,13 @@ $porteurAffiche = !empty($projet['organisation_porteuse'])
         <!-- Flash messages -->
         <?php if (!empty($flashSucces)): ?>
             <div class="bg-green-50 border-l-4 border-green-500 text-green-800 p-3 rounded mb-4">
-                ✅ <?= htmlspecialchars($flashSucces) ?>
+                <?= htmlspecialchars($flashSucces) ?>
             </div>
         <?php endif; ?>
 
         <?php if (!empty($flashErreur)): ?>
             <div class="bg-red-50 border-l-4 border-red-500 text-red-800 p-3 rounded mb-4">
-                ⚠️ <?= htmlspecialchars($flashErreur) ?>
+                <?= htmlspecialchars($flashErreur) ?>
             </div>
         <?php endif; ?>
 
@@ -375,19 +375,19 @@ $porteurAffiche = !empty($projet['organisation_porteuse'])
                         Entre 3 et 1000 caractères
                     </p>
                     <button type="submit" class="btn-primary">
-                        💬 Publier
+                        Publier
                     </button>
                 </div>
             </form>
         <?php else: ?>
             <div class="bg-gray-50 rounded p-4 mb-6 text-center">
                 <p class="text-gray-700 mb-3">
-                    💬 Rejoignez la discussion
+                    Rejoignez la discussion
                 </p>
                 <button type="button"
                         onclick="ouvrirModalConnexion('Pour commenter ce projet, vous devez être connecté ou créer un compte.')"
                         class="btn-primary">
-                    🔐 Se connecter pour commenter
+                    Se connecter pour commenter
                 </button>
             </div>
         <?php endif; ?>
@@ -459,7 +459,7 @@ HTML;
     }).addTo(carte);
 
     L.marker([lat, lng]).addTo(carte)
-        .bindPopup("📍 Localisation du projet")
+        .bindPopup("Localisation du projet")
         .openPopup();
 
 })();

@@ -17,7 +17,7 @@ $libellesStatut = [
 ?>
 <div class="max-w-5xl mx-auto px-4 py-8">
     <div class="flex items-center justify-between mb-6">
-        <h1 class="text-3xl font-bold text-gray-900">📋 Dossiers du service</h1>
+        <h1 class="text-3xl font-bold text-gray-900">Dossiers du service</h1>
         <a href="<?= $base ?>/responsable" class="text-purple-600 hover:underline text-sm">← Tableau de bord</a>
     </div>
     <p class="text-gray-600 mb-6">Service <strong><?= htmlspecialchars($nomService ?? '—') ?></strong> · <?= count($soumissions) ?> dossier<?= count($soumissions) > 1 ? 's' : '' ?></p>

@@ -86,10 +86,19 @@ $couleursUrgence = [
 ];
 
 $libellesUrgence = [
-    'faible'   => '🟢 Faible',
-    'moyenne'  => '🟡 Moyenne',
-    'haute'    => '🟠 Haute',
-    'critique' => '🔴 Critique',
+    'faible'   => 'Faible',
+    'moyenne'  => 'Moyenne',
+    'haute'    => 'Haute',
+    'critique' => 'Critique',
+];
+
+// Liseré gauche de la carte selon l'urgence (lecture rapide).
+// Style inline car Tailwind v2 ne gère pas les couleurs de bordure par côté.
+$bordureUrgence = [
+    'faible'   => '#4ade80',
+    'moyenne'  => '#facc15',
+    'haute'    => '#E05206',
+    'critique' => '#ef4444',
 ];
 ?>
 
@@ -101,14 +110,14 @@ $libellesUrgence = [
     <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6 gap-4">
         <div>
             <h1 class="text-3xl font-bold text-gray-900">
-                📋 Fil des doléances
+                Fil des doléances
             </h1>
             <p class="text-gray-600 mt-1">
                 <?= $totalDoleances ?> doléance<?= $totalDoleances > 1 ? 's' : '' ?> au total
             </p>
         </div>
         <a href="<?= $base ?>/doleances/creer" class="btn-primary text-center">
-            📝 Soumettre une doléance
+            Soumettre une doléance
         </a>
     </div>
 
@@ -153,8 +162,8 @@ $libellesUrgence = [
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Trier par</label>
                 <select name="tri" class="w-full border border-gray-300 rounded px-3 py-2">
-                    <option value="date" <?= ($filtreActuel['tri'] === 'date') ? 'selected' : '' ?>>📅 Plus récentes</option>
-                    <option value="popularite" <?= ($filtreActuel['tri'] === 'popularite') ? 'selected' : '' ?>>🔥 Plus populaires</option>
+                    <option value="date" <?= ($filtreActuel['tri'] === 'date') ? 'selected' : '' ?>>Plus récentes</option>
+                    <option value="popularite" <?= ($filtreActuel['tri'] === 'popularite') ? 'selected' : '' ?>>Plus populaires</option>
                 </select>
             </div>
 
@@ -172,7 +181,7 @@ $libellesUrgence = [
     <?php if (empty($doleances)): ?>
         <div class="bg-white rounded-lg shadow-sm p-12 text-center">
             <p class="text-gray-500 text-lg">
-                😔 Aucune doléance ne correspond à votre recherche.
+                Aucune doléance ne correspond à votre recherche.
             </p>
             <a href="<?= $base ?>/doleances" class="text-orange-600 hover:underline mt-3 inline-block">
                 ← Voir toutes les doléances
@@ -181,7 +190,8 @@ $libellesUrgence = [
     <?php else: ?>
         <div class="space-y-4">
             <?php foreach ($doleances as $dol): ?>
-              <article class="bg-white rounded-lg shadow-sm hover:shadow-md transition p-5 relative group">
+              <article class="bg-white rounded-xl shadow-sm hover:shadow-md transition p-5 relative group border border-gray-100"
+                       style="border-left: 4px solid <?= $bordureUrgence[$dol['urgence']] ?? '#d1d5db' ?>;">
 
     <!-- Lien "stretched" : couvre toute la carte, invisible mais cliquable -->
     <a href="<?= $base ?>/doleances/<?= $dol['id_soumission'] ?>"
@@ -215,9 +225,9 @@ $libellesUrgence = [
 
     <!-- Métadonnées : localisation + catégorie -->
     <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-600 mb-3">
-        <span>📍 <?= htmlspecialchars($dol['region']) ?><?= !empty($dol['quartier']) ? ', ' . htmlspecialchars($dol['quartier']) : '' ?></span>
+        <span><?= htmlspecialchars($dol['region']) ?><?= !empty($dol['quartier']) ? ', ' . htmlspecialchars($dol['quartier']) : '' ?></span>
         <span class="text-gray-400">•</span>
-        <span>🏷️ <?= htmlspecialchars($dol['categorie_nom'] ?? 'Sans catégorie') ?></span>
+        <span><?= htmlspecialchars($dol['categorie_nom'] ?? 'Sans catégorie') ?></span>
     </div>
 
     <!-- Pied : soumetteur + temps + soutiens -->
@@ -227,7 +237,7 @@ $libellesUrgence = [
             • <?= tempsRelatif($dol['created_at']) ?>
         </span>
         <span class="text-orange-600 font-semibold">
-            👍 <?= (int) $dol['nb_soutiens'] ?> soutien<?= $dol['nb_soutiens'] > 1 ? 's' : '' ?>
+            <?= (int) $dol['nb_soutiens'] ?> soutien<?= $dol['nb_soutiens'] > 1 ? 's' : '' ?>
         </span>
     </div>
 

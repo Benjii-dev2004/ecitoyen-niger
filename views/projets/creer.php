@@ -2,7 +2,7 @@
     <!-- En-tête -->
     <div class="bg-white rounded-lg shadow-md p-8 mb-6">
         <h1 class="text-3xl font-bold text-gray-900 mb-2">
-            🌱 Soumettre un projet citoyen
+            Soumettre un projet citoyen
         </h1>
         <p class="text-gray-600">
             Présentez votre initiative pour qu'elle puisse être étudiée et accompagnée.
@@ -13,7 +13,7 @@
     <!-- Message d'erreur éventuel -->
     <?php if (isset($erreur)): ?>
         <div class="bg-red-50 border-l-4 border-red-500 p-4 mb-6 rounded">
-            <p class="text-red-800">⚠️ <?= htmlspecialchars($erreur) ?></p>
+            <p class="text-red-800"><?= htmlspecialchars($erreur) ?></p>
         </div>
     <?php endif; ?>
 
@@ -259,7 +259,7 @@
             <!-- Carte interactive Leaflet -->
             <div class="mt-6">
                 <label class="block text-sm font-medium text-gray-700 mb-2">
-                    📍 Position précise sur la carte
+                    Position précise sur la carte
                     <span class="text-gray-400 text-xs font-normal">(facultatif)</span>
                 </label>
 
@@ -308,9 +308,9 @@
                            hover:file:bg-orange-100 cursor-pointer">
 
                 <p class="text-xs text-gray-500">
-                    📷 Formats acceptés : JPEG, PNG &nbsp;•&nbsp;
-                    📦 Taille max : 5 Mo par photo &nbsp;•&nbsp;
-                    🖼️ Maximum : 3 photos
+                    Formats acceptés : JPEG, PNG &nbsp;•&nbsp;
+                    Taille max : 5 Mo par photo &nbsp;•&nbsp;
+                    Maximum : 3 photos
                 </p>
 
                 <div id="apercu-photos" class="hidden mt-3 grid grid-cols-3 gap-3"></div>
@@ -326,7 +326,7 @@
                 ← Annuler
             </a>
             <button type="submit" class="btn-primary">
-                📤 Soumettre le projet
+                Soumettre le projet
             </button>
         </div>
 
@@ -393,7 +393,7 @@ $scriptAdditionnel = <<<HTML
         inputLat.value = latFmt;
         inputLng.value = lngFmt;
 
-        affichage.textContent = "📌 Position sélectionnée : " + latFmt + ", " + lngFmt;
+        affichage.textContent = "Position sélectionnée : " + latFmt + ", " + lngFmt;
         affichage.classList.remove("italic", "text-gray-600");
         affichage.classList.add("text-green-700", "font-medium");
     }
@@ -458,7 +458,7 @@ $scriptAdditionnel = <<<HTML
     });
 
     function afficherErreur(message) {
-        erreurZone.textContent = "⚠️ " + message;
+        erreurZone.textContent = "" + message;
         erreurZone.classList.remove("hidden");
         apercu.classList.add("hidden");
     }

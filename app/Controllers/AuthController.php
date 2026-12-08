@@ -76,6 +76,14 @@ class AuthController extends BaseController
             $_SESSION['nom_service'] = $serv['nom'] ?? null;
         }
 
+        // Obligation de changer le mot de passe à la 1re connexion (comptes créés par l'admin).
+        // Tant que le flag est posé, requireAuth() force le passage par /profil/mot-de-passe.
+        $_SESSION['doit_changer_mdp'] = !empty($user['doit_changer_mdp']);
+        if ($_SESSION['doit_changer_mdp']) {
+            $this->redirect('/profil/mot-de-passe');
+            return;
+        }
+
         $this->redirect($this->urlDashboard($user['role']));
     }
     public function logout(): void
@@ -175,6 +183,8 @@ public function register(): void
     $_SESSION['prenom'] = $donnees['prenom'];
     $_SESSION['email'] = $donnees['email'];
     $_SESSION['role'] = 'porteur_projet';
+    // Le porteur crée lui-même son compte : pas d'obligation de changement.
+    $_SESSION['doit_changer_mdp'] = false;
 
     // 5. Redirection vers l'accueil avec un message de bienvenue
     $this->redirect($this->urlDashboard('porteur_projet'));

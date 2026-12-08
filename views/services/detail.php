@@ -11,7 +11,7 @@
         </div>
         <div>
             <a href="/ecitoyen-niger/public/services/<?= $service['id_service'] ?>/modifier" class="btn-primary">
-                ✏️ Modifier
+                Modifier
             </a>
         </div>
     </div>
@@ -28,11 +28,11 @@
             <h3 class="font-semibold text-gray-700 mb-2">Contact</h3>
             <ul class="space-y-2 text-sm">
                 <li>
-                    <span class="text-gray-500">📧 Email :</span>
+                    <span class="text-gray-500">Email :</span>
                     <span class="ml-2"><?= htmlspecialchars($service['contact_email'] ?? '—') ?></span>
                 </li>
                 <li>
-                    <span class="text-gray-500">📞 Téléphone :</span>
+                    <span class="text-gray-500">Téléphone :</span>
                     <span class="ml-2"><?= htmlspecialchars($service['contact_telephone'] ?? '—') ?></span>
                 </li>
             </ul>

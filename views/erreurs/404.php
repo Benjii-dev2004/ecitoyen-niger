@@ -5,6 +5,6 @@
         <?= htmlspecialchars($message ?? "La page demandée n'existe pas sur ce serveur.") ?>
     </p>
     <a href="<?= $base ?? '/ecitoyen-niger/public' ?>/" class="btn-primary">
-        🏠 Retour à l'accueil
+        Retour à l'accueil
     </a>
 </div>

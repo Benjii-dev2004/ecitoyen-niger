@@ -11,6 +11,8 @@
 
 // 1. Démarrage de la session
 session_start();
+// Définir le chemin racine du projet
+define('ROOT_PATH', dirname(__DIR__));
 
 // 2. Chargement de l'autoloader
 require __DIR__ . '/../app/Core/Autoloader.php';
@@ -20,11 +22,18 @@ use App\Core\Router;
 
 Autoloader::register();
 
+// Fonctions utilitaires globales (icônes SVG, etc.)
+require __DIR__ . '/../app/Core/helpers.php';
+
 // 3. Création du Router
 $router = new Router();
 
 // 4. Définition des routes
 $router->get('/', [App\Controllers\AccueilController::class, 'index']);
+// Carte publique des soumissions géolocalisées (Phase 6)
+$router->get('/carte', [App\Controllers\CarteController::class, 'index']);
+// Statistiques publiques (open data, Phase 6)
+$router->get('/statistiques', [App\Controllers\StatistiquesController::class, 'index']);
 // Routes pour les services
 $router->get('/services', [App\Controllers\ServiceController::class, 'index']);
 $router->get('/services/creer', [App\Controllers\ServiceController::class, 'creer']);
@@ -40,9 +49,30 @@ $router->post('/logout', [App\Controllers\AuthController::class, 'logout']);
 $router->get('/register', [App\Controllers\AuthController::class, 'registerForm']);
 $router->post('/register', [App\Controllers\AuthController::class, 'register']);
 $router->get('/profil', [App\Controllers\ProfilController::class, 'dashboard']);
+$router->get('/profil/mot-de-passe',  [App\Controllers\ProfilController::class, 'formulaireMotDePasse']);
+$router->post('/profil/mot-de-passe', [App\Controllers\ProfilController::class, 'changerMotDePasse']);
 $router->get('/profil/kyc', [App\Controllers\KycController::class, 'formulaire']);
 $router->post('/profil/kyc', [App\Controllers\KycController::class, 'soumettre']);
+
 $router->get('/admin', [App\Controllers\AdminController::class, 'dashboard']);
+$router->get('/admin/categories/creer',        [App\Controllers\AdminController::class, 'creerCategorie']);
+$router->post('/admin/categories/{id}/toggle', [App\Controllers\AdminController::class, 'toggleCategorie']);
+$router->post('/admin/categories',             [App\Controllers\AdminController::class, 'enregistrerCategorie']);
+$router->get('/admin/categories/{id}/modifier',[App\Controllers\AdminController::class, 'modifierCategorie']);
+$router->get('/admin/categories', [App\Controllers\AdminController::class, 'categories']);
+$router->get('/admin/utilisateurs/creer', [App\Controllers\AdminController::class, 'creerUtilisateur']);
+$router->post('/admin/utilisateurs',      [App\Controllers\AdminController::class, 'enregistrerUtilisateur']);
+$router->get('/admin/utilisateurs', [App\Controllers\AdminController::class, 'utilisateurs']);
+$router->post('/admin/utilisateurs/{id}/toggle', [App\Controllers\AdminController::class, 'toggleUtilisateur']);
+// Vue globale des soumissions (lecture admin)
+$router->get('/admin/soumissions', [App\Controllers\AdminController::class, 'soumissions']);
+// Tableau de bord statistique (lecture admin)
+$router->get('/admin/statistiques', [App\Controllers\AdminController::class, 'statistiques']);
+// Routes KYC (administration)
+$router->get('/admin/kyc', [App\Controllers\AdminController::class, 'kyc']);
+$router->post('/admin/kyc/valider/{id}', [App\Controllers\AdminController::class, 'validerKyc']);
+$router->post('/admin/kyc/rejeter/{id}', [App\Controllers\AdminController::class, 'rejeterKyc']);
+
 $router->get('/agent', [App\Controllers\AgentController::class, 'dashboard']);
 $router->get('/responsable', [App\Controllers\ResponsableController::class, 'dashboard']);
 $router->get('/agent/soumissions', [App\Controllers\AgentController::class, 'soumissions']);
@@ -50,6 +80,7 @@ $router->get('/agent/service', [App\Controllers\AgentController::class, 'service
 $router->post('/agent/service/{id}/traiter',    [App\Controllers\AgentController::class, 'executerService']);
 $router->get('/agent/service/{id}',             [App\Controllers\AgentController::class, 'traiterService']);
 $router->post('/agent/soumissions/{id}/traiter', [App\Controllers\AgentController::class, 'traiter']);
+$router->post('/agent/soumissions/{id}/categoriser', [App\Controllers\AgentController::class, 'suggererCategorie']);
 $router->get('/agent/soumissions/{id}', [App\Controllers\AgentController::class, 'instruire']);
 
 // (D'autres routes seront ajoutées ici plus tard)
@@ -78,6 +109,9 @@ $router->get('/projets/{id}', [App\Controllers\ProjetController::class, 'voir'])
 
 $router->get('/responsable/equipe',      [App\Controllers\ResponsableController::class, 'equipe']);
 $router->get('/responsable/soumissions', [App\Controllers\ResponsableController::class, 'soumissions']);
+// Routes sécurisées pour les pièces d'identité (KYC)
+$router->get('/fichier/identite/{id}/{cote}', [App\Controllers\FichierController::class, 'voirIdentite']);
+
 
 // 5. Récupération de la méthode HTTP et de l'URI
 $method = $_SERVER['REQUEST_METHOD'];

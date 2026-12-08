@@ -1,7 +1,7 @@
 
 <div class="max-w-4xl mx-auto px-4 py-8">
 
-    <h1 class="text-3xl font-bold text-gray-900 mb-1">👋 Bonjour <?= htmlspecialchars($prenom) ?></h1>
+    <h1 class="text-3xl font-bold text-gray-900 mb-1">Bonjour <?= htmlspecialchars($prenom) ?></h1>
     <p class="text-gray-600 mb-8">
         Espace agent
         <?php if (!empty($nomService)): ?>
@@ -25,7 +25,7 @@
                 <p class="text-gray-600 text-sm mt-1">En instruction</p>
             </div>
         </div>
-        <a href="<?= $base ?>/agent/soumissions" class="btn-primary">📂 Ouvrir la file d'instruction</a>
+        <a href="<?= $base ?>/agent/soumissions" class="btn-primary inline-flex items-center gap-2"><?= icone('dossier', 'w-5 h-5') ?> Ouvrir la file d'instruction</a>
 
     <?php else: ?>
         <!-- ===== Dashboard SERVICE ===== -->
@@ -43,7 +43,7 @@
                 <p class="text-gray-600 text-sm mt-1">En cours</p>
             </div>
         </div>
-        <a href="<?= $base ?>/agent/service" class="btn-primary">🏢 Ouvrir ma file de service</a>
+        <a href="<?= $base ?>/agent/service" class="btn-primary inline-flex items-center gap-2"><?= icone('batiment', 'w-5 h-5') ?> Ouvrir ma file de service</a>
 
     <?php endif; ?>
 

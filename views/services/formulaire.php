@@ -7,7 +7,7 @@
 
     <?php if (!empty($erreur)): ?>
         <div class="bg-red-50 border-l-4 border-red-500 p-4 mb-4">
-            <p class="text-sm text-red-700">⚠️ <?= htmlspecialchars($erreur) ?></p>
+            <p class="text-sm text-red-700"><?= htmlspecialchars($erreur) ?></p>
         </div>
     <?php endif; ?>
 
@@ -64,7 +64,7 @@
         <div class="flex justify-end space-x-3 pt-4 border-t">
             <a href="/ecitoyen-niger/public/services" class="btn-secondary">Annuler</a>
             <button type="submit" class="btn-primary">
-                <?= isset($service['id_service']) ? '💾 Mettre à jour' : '✅ Créer le service' ?>
+                <?= isset($service['id_service']) ? 'Mettre à jour' : 'Créer le service' ?>
             </button>
         </div>
     </form>

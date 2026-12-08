@@ -30,7 +30,7 @@ $libellesStatut = [
     <!-- En-tête -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
         <div>
-            <h1 class="text-3xl font-bold text-gray-900">📂 Soumissions à instruire</h1>
+            <h1 class="text-3xl font-bold text-gray-900">Soumissions à instruire</h1>
             <p class="text-gray-600 mt-1">
                 <?= count($soumissions) ?> dossier<?= count($soumissions) > 1 ? 's' : '' ?> en attente de traitement
             </p>
@@ -43,7 +43,7 @@ $libellesStatut = [
     <!-- ÉTAT VIDE : file vide = bonne nouvelle -->
     <?php if (empty($soumissions)): ?>
         <div class="bg-white rounded-lg shadow-sm p-12 text-center">
-            <p class="text-5xl mb-4">✅</p>
+            <p class="text-5xl mb-4"></p>
             <p class="text-gray-700 text-lg mb-2">Aucune soumission à instruire.</p>
             <p class="text-gray-500">La file de travail est vide — tout est traité.</p>
         </div>

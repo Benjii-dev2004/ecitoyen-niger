@@ -10,7 +10,7 @@ function badgeRole(string $role): string {
 
 <div class="max-w-4xl mx-auto px-4 py-8">
 
-    <h1 class="text-3xl font-bold text-gray-900 mb-1">👋 Bonjour <?= htmlspecialchars($prenom) ?></h1>
+    <h1 class="text-3xl font-bold text-gray-900 mb-1">Bonjour <?= htmlspecialchars($prenom) ?></h1>
     <p class="text-gray-600 mb-8">
         Espace responsable
         <?php if (!empty($nomService)): ?>
@@ -19,8 +19,9 @@ function badgeRole(string $role): string {
     </p>
 
     <?php if (!empty($sansService)): ?>
-        <div class="bg-yellow-50 border-l-4 border-yellow-400 rounded p-4 text-sm text-yellow-800">
-            ⚠️ Votre compte n'est rattaché à aucun service. Contactez un administrateur.
+        <div class="bg-yellow-50 border-l-4 border-yellow-400 rounded p-4 text-sm text-yellow-800 flex items-start gap-2">
+            <span class="flex-shrink-0 mt-0.5"><?= icone('alerte', 'w-4 h-4') ?></span>
+            <span>Votre compte n'est rattaché à aucun service. Contactez un administrateur.</span>
         </div>
     <?php else: ?>
 
@@ -43,7 +44,7 @@ function badgeRole(string $role): string {
         <!-- Aperçu équipe -->
         <div class="bg-white rounded-lg shadow-sm p-6">
             <div class="flex items-center justify-between mb-4">
-                <h2 class="text-lg font-semibold text-gray-900">👥 Mon équipe</h2>
+                <h2 class="text-lg font-semibold text-gray-900 inline-flex items-center gap-2"><?= icone('equipe', 'w-5 h-5') ?> Mon équipe</h2>
                 <span class="text-sm text-gray-500"><?= count($equipe) ?> membre<?= count($equipe) > 1 ? 's' : '' ?></span>
             </div>
 

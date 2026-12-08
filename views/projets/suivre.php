@@ -3,7 +3,7 @@
     <!-- En-tête -->
     <div class="text-center mb-8">
         <h1 class="text-3xl font-bold text-gray-900 mb-3">
-            🔎 Suivre votre projet
+            Suivre votre projet
         </h1>
         <p class="text-gray-600">
             Saisissez votre référence pour consulter l'état d'avancement de votre projet.
@@ -16,7 +16,7 @@
         <!-- Message d'erreur éventuel -->
         <?php if (!empty($erreur)): ?>
             <div class="bg-red-50 border-l-4 border-red-500 p-4 mb-6 rounded">
-                <p class="text-red-800">⚠️ <?= htmlspecialchars($erreur) ?></p>
+                <p class="text-red-800"><?= htmlspecialchars($erreur) ?></p>
             </div>
         <?php endif; ?>
 
@@ -43,7 +43,7 @@
             </div>
 
             <button type="submit" class="btn-primary w-full sm:w-auto">
-                🔎 Rechercher
+                Rechercher
             </button>
 
         </form>
@@ -53,7 +53,7 @@
     <!-- Aide en bas -->
     <div class="bg-blue-50 border-l-4 border-blue-400 rounded p-4 mt-6 text-sm">
         <p class="text-blue-900">
-            💡 <strong>Vous n'avez pas votre référence ?</strong>
+            <strong>Vous n'avez pas votre référence ?</strong>
         </p>
         <p class="text-blue-800 mt-1">
             Consultez le 

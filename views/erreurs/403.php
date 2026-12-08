@@ -22,7 +22,7 @@
         <?php endif; ?>
 
         <a href="<?= $base ?>/" class="btn-secondary">
-            🏠 Retour à l'accueil
+            Retour à l'accueil
         </a>
     </div>
 

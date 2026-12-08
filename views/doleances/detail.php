@@ -49,10 +49,10 @@ $couleursUrgence = [
 ];
 
 $libellesUrgence = [
-    'faible'   => '🟢 Faible',
-    'moyenne'  => '🟡 Moyenne',
-    'haute'    => '🟠 Haute',
-    'critique' => '🔴 Critique',
+    'faible'   => 'Faible',
+    'moyenne'  => 'Moyenne',
+    'haute'    => 'Haute',
+    'critique' => 'Critique',
 ];
 ?>
 
@@ -66,7 +66,7 @@ $libellesUrgence = [
 <?php if (!empty($venuParSuivi) && $doleance['statut'] === 'rejete'): ?>
     <div class="bg-red-50 border-l-4 border-red-500 rounded-lg p-4 mb-6">
         <h3 class="font-semibold text-red-900 mb-2">
-            ⚠️ Votre doléance a été rejetée
+            Votre doléance a été rejetée
         </h3>
         <p class="text-red-800 text-sm">
             Cette doléance n'a pas été retenue pour traitement. 
@@ -83,7 +83,7 @@ $libellesUrgence = [
     <!-- ============================================ -->
     <!-- EN-TÊTE                                       -->
     <!-- ============================================ -->
-    <article class="bg-white rounded-lg shadow-md p-6 md:p-8 mb-6">
+    <article class="bg-white rounded-xl shadow-md p-6 md:p-8 mb-6">
 
         <!-- Référence + badges -->
         <div class="flex flex-wrap items-center gap-2 mb-4 text-sm">
@@ -116,7 +116,7 @@ $libellesUrgence = [
         <!-- Métadonnées -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 pb-6 border-b">
             <div>
-                <h3 class="text-xs uppercase tracking-wide text-gray-500 mb-1">📍 Localisation</h3>
+                <h3 class="text-xs uppercase tracking-wide text-gray-500 mb-1">Localisation</h3>
                 <p class="text-gray-800">
                     <?= htmlspecialchars($doleance['region']) ?>
                     <?php if (!empty($doleance['commune'])): ?>
@@ -128,7 +128,7 @@ $libellesUrgence = [
                 </p>
             </div>
             <div>
-                <h3 class="text-xs uppercase tracking-wide text-gray-500 mb-1">🏷️ Catégorie</h3>
+                <h3 class="text-xs uppercase tracking-wide text-gray-500 mb-1">Catégorie</h3>
                 <p class="text-gray-800">
                     <?= htmlspecialchars($doleance['categorie_nom'] ?? 'Sans catégorie') ?>
                 </p>
@@ -140,7 +140,7 @@ $libellesUrgence = [
         <?php if (!empty($doleance['latitude']) && !empty($doleance['longitude'])): ?>
             <div class="mb-6">
                 <h3 class="text-xs uppercase tracking-wide text-gray-500 mb-2">
-                    🗺️ Position sur la carte
+                    Position sur la carte
                 </h3>
                 <div id="map-detail" 
                      style="height: 300px;" 
@@ -153,7 +153,7 @@ $libellesUrgence = [
 
         <!-- Description complète -->
         <div class="mb-6">
-            <h3 class="text-xs uppercase tracking-wide text-gray-500 mb-2">📝 Description</h3>
+            <h3 class="text-xs uppercase tracking-wide text-gray-500 mb-2">Description</h3>
             <p class="text-gray-800 whitespace-pre-line leading-relaxed">
                 <?= htmlspecialchars($doleance['description']) ?>
             </p>
@@ -164,7 +164,7 @@ $libellesUrgence = [
         <?php if (!empty($piecesJointes)): ?>
             <div class="mb-6">
                 <h3 class="text-xs uppercase tracking-wide text-gray-500 mb-3">
-                    🖼️ Photos
+                    Photos
                     <span class="text-gray-400 normal-case font-normal">
                         (<?= count($piecesJointes) ?>)
                     </span>
@@ -189,7 +189,7 @@ $libellesUrgence = [
         <!-- Section suivi (si affecté) -->
         <?php if (!empty($doleance['service_nom']) || !empty($doleance['agent_prenom'])): ?>
             <div class="bg-blue-50 border-l-4 border-blue-400 rounded p-4 mb-6">
-                <h3 class="font-semibold text-blue-900 mb-2">📌 Suivi du dossier</h3>
+                <h3 class="font-semibold text-blue-900 mb-2 inline-flex items-center gap-2"><?= icone('info', 'w-4 h-4') ?> Suivi du dossier</h3>
                 <div class="space-y-1 text-sm text-blue-800">
                     <?php if (!empty($doleance['service_nom'])): ?>
                         <p>
@@ -207,7 +207,7 @@ $libellesUrgence = [
             </div>
         <?php else: ?>
             <div class="bg-gray-50 border-l-4 border-gray-300 rounded p-4 mb-6 text-sm text-gray-600">
-                ⏳ Cette doléance n'a pas encore été affectée à un service.
+                Cette doléance n'a pas encore été affectée à un service.
             </div>
         <?php endif; ?>
 
@@ -215,7 +215,7 @@ $libellesUrgence = [
 <div class="flex flex-wrap items-center justify-between gap-3 pt-6 border-t">
     <div class="text-lg">
         <span class="font-bold text-orange-600">
-            👍 <?= (int) $doleance['nb_soutiens'] ?>
+            <?= (int) $doleance['nb_soutiens'] ?>
         </span>
         <span class="text-gray-600">
             soutien<?= $doleance['nb_soutiens'] > 1 ? 's' : '' ?>
@@ -230,11 +230,11 @@ $libellesUrgence = [
             <?php if ($aDejaSoutenu): ?>
                 <button type="submit"
                         class="bg-orange-100 text-orange-700 border border-orange-300 px-4 py-2 rounded font-medium hover:bg-orange-200 transition">
-                    ✅ Vous soutenez — Retirer
+                    Vous soutenez — Retirer
                 </button>
             <?php else: ?>
                 <button type="submit" class="btn-primary">
-                    👍 Soutenir cette doléance
+                    Soutenir cette doléance
                 </button>
             <?php endif; ?>
         </form>
@@ -243,7 +243,7 @@ $libellesUrgence = [
     <button type="button"
             onclick="ouvrirModalConnexion('Pour soutenir cette doléance, vous devez être connecté ou créer un compte.')"
             class="btn-primary">
-        👍 Soutenir cette doléance
+        Soutenir cette doléance
     </button>
 <?php endif; ?>
 </div>
@@ -268,9 +268,9 @@ function badgeRole(string $role): string {
 <!-- ============================================ -->
 <!-- SECTION COMMENTAIRES                          -->
 <!-- ============================================ -->
-<div id="commentaires" class="bg-white rounded-lg shadow-sm p-6">
-    <h2 class="text-xl font-semibold text-gray-900 mb-4">
-        💬 Commentaires
+<div id="commentaires" class="bg-white rounded-xl shadow-sm p-6">
+    <h2 class="text-xl font-semibold text-gray-900 mb-4 inline-flex items-center gap-2">
+        <?= icone('chat', 'w-5 h-5') ?> Commentaires
         <span class="text-base font-normal text-gray-500">
             (<?= count($commentaires) ?>)
         </span>
@@ -279,13 +279,13 @@ function badgeRole(string $role): string {
     <!-- Flash messages -->
     <?php if (!empty($flashSucces)): ?>
         <div class="bg-green-50 border-l-4 border-green-500 text-green-800 p-3 rounded mb-4">
-            ✅ <?= htmlspecialchars($flashSucces) ?>
+            <?= htmlspecialchars($flashSucces) ?>
         </div>
     <?php endif; ?>
 
     <?php if (!empty($flashErreur)): ?>
         <div class="bg-red-50 border-l-4 border-red-500 text-red-800 p-3 rounded mb-4">
-            ⚠️ <?= htmlspecialchars($flashErreur) ?>
+            <?= htmlspecialchars($flashErreur) ?>
         </div>
     <?php endif; ?>
 
@@ -313,7 +313,7 @@ function badgeRole(string $role): string {
                     Entre 3 et 1000 caractères
                 </p>
                 <button type="submit" class="btn-primary">
-                    💬 Publier
+                    Publier
                 </button>
             </div>
         </form>
@@ -321,12 +321,12 @@ function badgeRole(string $role): string {
         <!-- Visiteur non connecté : appel à se connecter -->
         <div class="bg-gray-50 rounded p-4 mb-6 text-center">
             <p class="text-gray-700 mb-3">
-                💬 Rejoignez la discussion
+                Rejoignez la discussion
             </p>
             <button type="button"
                     onclick="ouvrirModalConnexion('Pour commenter cette doléance, vous devez être connecté ou créer un compte.')"
                     class="btn-primary">
-                🔐 Se connecter pour commenter
+                Se connecter pour commenter
             </button>
         </div>
     <?php endif; ?>
@@ -404,7 +404,7 @@ HTML;
 
     // Marqueur fixe à la position de la doléance
     L.marker([lat, lng]).addTo(carte)
-        .bindPopup("📍 Localisation signalée")
+        .bindPopup("Localisation signalée")
         .openPopup();
 
 })();

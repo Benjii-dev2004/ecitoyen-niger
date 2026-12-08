@@ -56,9 +56,12 @@ CREATE TABLE users (
     id_service INT UNSIGNED NULL,
     email_verifie_at TIMESTAMP NULL,
     actif BOOLEAN NOT NULL DEFAULT TRUE,
+    -- 1 = l'utilisateur doit changer son mot de passe à la prochaine connexion
+    -- (comptes créés par l'admin ; les porteurs qui s'inscrivent eux-mêmes restent à 0)
+    doit_changer_mdp TINYINT(1) NOT NULL DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    
+
     CONSTRAINT fk_users_service
         FOREIGN KEY (id_service) 
         REFERENCES services(id_service)

@@ -34,7 +34,7 @@ function anonymiserNom(?string $nomComplet): string {
     return $prenom . $initiale;
 }
 
-// ⬅ CHANGÉ : l'URL de base pointe vers /projets, pas /doleances
+// CHANGÉ : l'URL de base pointe vers /projets, pas /doleances
 function construireUrl(string $base, array $filtreActuel, array $modifications = [], int $page = 1): string {
     $params = array_filter([
         'categorie' => $filtreActuel['id_categorie'] ?? null,
@@ -46,7 +46,7 @@ function construireUrl(string $base, array $filtreActuel, array $modifications =
     $params['page'] = $page;
 
     $query = http_build_query($params);
-    return $base . '/projets' . ($query ? '?' . $query : '');   // ⬅ CHANGÉ
+    return $base . '/projets' . ($query ? '?' . $query : '');   // CHANGÉ
 }
 
 // Mapping des badges de statut (identique aux doléances)
@@ -60,14 +60,14 @@ $couleursStatut = [
 ];
 
 $libellesStatut = [
-    'soumis'         => 'Nouveau',        // ⬅ CHANGÉ (masculin : "projet")
+    'soumis'         => 'Nouveau',        // CHANGÉ (masculin : "projet")
     'en_instruction' => 'En instruction',
-    'affecte'        => 'Affecté',        // ⬅ CHANGÉ
-    'valide'         => 'Validé',         // ⬅ CHANGÉ
+    'affecte'        => 'Affecté',        // CHANGÉ
+    'valide'         => 'Validé',         // CHANGÉ
     'en_cours'       => 'En cours',
-    'termine'        => 'Terminé',        // ⬅ CHANGÉ
+    'termine'        => 'Terminé',        // CHANGÉ
 ];
-// ⬅ CHANGÉ : plus de mapping d'urgence (spécifique aux doléances)
+// CHANGÉ : plus de mapping d'urgence (spécifique aux doléances)
 ?>
 
 <div class="max-w-5xl mx-auto px-4 py-8">
@@ -76,19 +76,19 @@ $libellesStatut = [
     <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6 gap-4">
         <div>
             <h1 class="text-3xl font-bold text-gray-900">
-                🌱 Fil des projets citoyens                       <!-- ⬅ CHANGÉ -->
+                Fil des projets citoyens                       <!-- CHANGÉ -->
             </h1>
             <p class="text-gray-600 mt-1">
-                <?= $totalProjets ?> projet<?= $totalProjets > 1 ? 's' : '' ?> au total  <!-- ⬅ CHANGÉ -->
+                <?= $totalProjets ?> projet<?= $totalProjets > 1 ? 's' : '' ?> au total  <!-- CHANGÉ -->
             </p>
         </div>
-        <a href="<?= $base ?>/projets/creer" class="btn-primary text-center">  <!-- ⬅ CHANGÉ -->
-            🌱 Soumettre un projet                                 <!-- ⬅ CHANGÉ -->
+        <a href="<?= $base ?>/projets/creer" class="btn-primary text-center">  <!-- CHANGÉ -->
+            Soumettre un projet                                 <!-- CHANGÉ -->
         </a>
     </div>
 
     <!-- FILTRES + TRI -->
-    <form method="GET" action="<?= $base ?>/projets" class="bg-white rounded-lg shadow-sm p-4 mb-6">  <!-- ⬅ CHANGÉ -->
+    <form method="GET" action="<?= $base ?>/projets" class="bg-white rounded-lg shadow-sm p-4 mb-6">  <!-- CHANGÉ -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Catégorie</label>
@@ -123,32 +123,33 @@ $libellesStatut = [
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Trier par</label>
                 <select name="tri" class="w-full border border-gray-300 rounded px-3 py-2">
-                    <option value="date" <?= ($filtreActuel['tri'] === 'date') ? 'selected' : '' ?>>📅 Plus récents</option>
-                    <option value="popularite" <?= ($filtreActuel['tri'] === 'popularite') ? 'selected' : '' ?>>🔥 Plus populaires</option>
+                    <option value="date" <?= ($filtreActuel['tri'] === 'date') ? 'selected' : '' ?>>Plus récents</option>
+                    <option value="popularite" <?= ($filtreActuel['tri'] === 'popularite') ? 'selected' : '' ?>>Plus populaires</option>
                 </select>
             </div>
 
             <div class="flex gap-2">
                 <button type="submit" class="btn-primary flex-1">Appliquer</button>
-                <a href="<?= $base ?>/projets" class="btn-secondary flex-1 text-center">Reset</a>  <!-- ⬅ CHANGÉ -->
+                <a href="<?= $base ?>/projets" class="btn-secondary flex-1 text-center">Reset</a>  <!-- CHANGÉ -->
             </div>
         </div>
     </form>
 
     <!-- LISTE DES PROJETS -->
-    <?php if (empty($projets)): ?>                                  <!-- ⬅ CHANGÉ -->
+    <?php if (empty($projets)): ?>                                  <!-- CHANGÉ -->
         <div class="bg-white rounded-lg shadow-sm p-12 text-center">
             <p class="text-gray-500 text-lg">
-                😔 Aucun projet ne correspond à votre recherche.    <!-- ⬅ CHANGÉ -->
+                Aucun projet ne correspond à votre recherche.    <!-- CHANGÉ -->
             </p>
-            <a href="<?= $base ?>/projets" class="text-orange-600 hover:underline mt-3 inline-block">  <!-- ⬅ CHANGÉ -->
+            <a href="<?= $base ?>/projets" class="text-orange-600 hover:underline mt-3 inline-block">  <!-- CHANGÉ -->
                 ← Voir tous les projets
             </a>
         </div>
     <?php else: ?>
         <div class="space-y-4">
-            <?php foreach ($projets as $proj): ?>                    <!-- ⬅ CHANGÉ -->
-              <article class="bg-white rounded-lg shadow-sm hover:shadow-md transition p-5 relative group">
+            <?php foreach ($projets as $proj): ?>                    <!-- CHANGÉ -->
+              <article class="bg-white rounded-xl shadow-sm hover:shadow-md transition p-5 relative group border border-gray-100"
+                       style="border-left: 4px solid var(--niger-vert);">
 
     <!-- Lien stretched : couvre toute la carte -->
     <a href="<?= $base ?>/projets/<?= $proj['id_soumission'] ?>" 
@@ -168,7 +169,7 @@ $libellesStatut = [
     </div>
 
     <!-- Titre -->
-    <h2 class="text-xl font-semibold text-gray-900 mb-2 group-hover:text-green-600 transition">  <!-- ⬅ CHANGÉ couleur -->
+    <h2 class="text-xl font-semibold text-gray-900 mb-2 group-hover:text-green-600 transition">  <!-- CHANGÉ couleur -->
         <?= htmlspecialchars($proj['titre']) ?>
     </h2>
 
@@ -179,16 +180,16 @@ $libellesStatut = [
 
     <!-- Métadonnées : localisation + catégorie -->
     <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-600 mb-3">
-        <span>📍 <?= htmlspecialchars($proj['region']) ?><?= !empty($proj['quartier']) ? ', ' . htmlspecialchars($proj['quartier']) : '' ?></span>
+        <span><?= htmlspecialchars($proj['region']) ?><?= !empty($proj['quartier']) ? ', ' . htmlspecialchars($proj['quartier']) : '' ?></span>
         <span class="text-gray-400">•</span>
-        <span>🏷️ <?= htmlspecialchars($proj['categorie_nom'] ?? 'Sans catégorie') ?></span>
+        <span><?= htmlspecialchars($proj['categorie_nom'] ?? 'Sans catégorie') ?></span>
     </div>
 
     <!-- Pied : porteur (organisation OU nom, PAS anonymisé) + temps + soutiens -->
     <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-gray-100 text-sm">
         <span class="text-gray-500">
             Porté par <strong class="text-gray-700"><?php
-                // ⬅ CHANGÉ : organisation si renseignée, sinon prénom + initiale du porteur
+                // CHANGÉ : organisation si renseignée, sinon prénom + initiale du porteur
                 echo htmlspecialchars(
                     !empty($proj['organisation'])
                         ? $proj['organisation']
@@ -197,8 +198,8 @@ $libellesStatut = [
             ?></strong>
             • <?= tempsRelatif($proj['created_at']) ?>
         </span>
-        <span class="text-green-600 font-semibold">                <!-- ⬅ CHANGÉ couleur -->
-            👍 <?= (int) $proj['nb_soutiens'] ?> soutien<?= $proj['nb_soutiens'] > 1 ? 's' : '' ?>
+        <span class="text-green-600 font-semibold">                <!-- CHANGÉ couleur -->
+            <?= (int) $proj['nb_soutiens'] ?> soutien<?= $proj['nb_soutiens'] > 1 ? 's' : '' ?>
         </span>
     </div>
 
@@ -225,7 +226,7 @@ $libellesStatut = [
                 for ($p = $debut; $p <= $fin; $p++):
                 ?>
                     <?php if ($p === $page): ?>
-                        <span class="px-3 py-2 bg-green-600 text-white rounded font-semibold"><?= $p ?></span>  <!-- ⬅ CHANGÉ couleur -->
+                        <span class="px-3 py-2 bg-green-600 text-white rounded font-semibold"><?= $p ?></span>  <!-- CHANGÉ couleur -->
                     <?php else: ?>
                         <a href="<?= construireUrl($base, $filtreActuel, [], $p) ?>"
                            class="px-3 py-2 bg-white border border-gray-300 rounded hover:bg-gray-50">

@@ -25,3 +25,8 @@ desktop.ini
 public/test.php
 public/debug.php
 config/database.php
+config/claude.php
+# Notes et réglages locaux de l'assistant IA (ne pas publier)
+.claude/
+CLAUDE.md
+AGENTS.md

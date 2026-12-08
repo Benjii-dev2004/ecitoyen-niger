@@ -24,7 +24,7 @@ $libellesStatut = [
 
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
         <div>
-            <h1 class="text-3xl font-bold text-gray-900">🏢 Mon service</h1>
+            <h1 class="text-3xl font-bold text-gray-900">Mon service</h1>
             <p class="text-gray-600 mt-1">
                 <?= count($soumissions) ?> dossier<?= count($soumissions) > 1 ? 's' : '' ?> à traiter
             </p>
@@ -34,11 +34,11 @@ $libellesStatut = [
 
     <?php if (!empty($sansService)): ?>
         <div class="bg-yellow-50 border-l-4 border-yellow-400 rounded p-4 text-sm text-yellow-800">
-            ⚠️ Votre compte n'est rattaché à aucun service. Contactez un administrateur.
+            Votre compte n'est rattaché à aucun service. Contactez un administrateur.
         </div>
     <?php elseif (empty($soumissions)): ?>
         <div class="bg-white rounded-lg shadow-sm p-12 text-center">
-            <p class="text-5xl mb-4">✅</p>
+            <p class="text-5xl mb-4"></p>
             <p class="text-gray-700 text-lg">Aucun dossier affecté à votre service.</p>
         </div>
     <?php else: ?>

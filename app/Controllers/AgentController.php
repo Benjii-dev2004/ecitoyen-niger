@@ -205,6 +205,65 @@ public function traiter(string $id): void
     $this->redirect('/agent/soumissions/' . $idSoumission);
 }
 /**
+ * Demande à l'IA (Claude) de suggérer une catégorie pour le dossier.
+ * Réservé au dispatcher (service Affectation). L'IA propose, l'agent décide.
+ * URL : POST /agent/soumissions/{id}/categoriser
+ */
+public function suggererCategorie(string $id): void
+{
+    $this->requireRole(['agent']);
+    if (!$this->estServiceAffectation()) {
+        $this->render('erreurs/403', [
+            'titre'   => 'Accès réservé',
+            'message' => "Seul le service Affectation peut instruire les soumissions.",
+        ]);
+        return;
+    }
+
+    if (!$this->verifierTokenCsrf()) {
+        $_SESSION['flash_erreur'] = 'Session expirée. Réessayez.';
+        $this->redirect('/agent/soumissions/' . (int) $id);
+        return;
+    }
+
+    if (!ctype_digit($id) || (int) $id <= 0) {
+        $this->render('erreurs/404', ['titre' => 'Dossier introuvable', 'message' => "Ce dossier n'existe pas."]);
+        return;
+    }
+
+    $idSoumission = (int) $id;
+    $soumissionModel = new \App\Models\Soumission();
+    $dossier = $soumissionModel->trouverPourInstruction($idSoumission);
+
+    if ($dossier === null) {
+        $this->render('erreurs/404', ['titre' => 'Dossier introuvable', 'message' => "Ce dossier n'existe pas."]);
+        return;
+    }
+
+    $claude = new \App\Core\ClaudeService();
+    if (!$claude->estConfigure()) {
+        $_SESSION['flash_erreur'] = "L'IA n'est pas configurée (clé API manquante dans config/claude.php).";
+        $this->redirect('/agent/soumissions/' . $idSoumission);
+        return;
+    }
+
+    // Catégories candidates = celles actives du même type que la soumission
+    $categories = (new \App\Models\Categorie())->listerActivesPourType($dossier['type']);
+    $idSuggere = $claude->suggererCategorie($dossier['titre'], $dossier['description'], $categories);
+
+    if ($idSuggere === null) {
+        $_SESSION['flash_erreur'] = "L'IA n'a pas pu proposer de catégorie. Réessayez.";
+        $this->redirect('/agent/soumissions/' . $idSoumission);
+        return;
+    }
+
+    $ok = $soumissionModel->enregistrerCategorieSuggeree($idSoumission, $idSuggere);
+    $_SESSION[$ok ? 'flash_succes' : 'flash_erreur'] = $ok
+        ? "Catégorie suggérée par l'IA enregistrée."
+        : "Échec de l'enregistrement de la suggestion.";
+    $this->redirect('/agent/soumissions/' . $idSoumission);
+}
+/**
  * Affiche les dossiers affectés au service de l'agent connecté.
  * URL : GET /agent/service
  */

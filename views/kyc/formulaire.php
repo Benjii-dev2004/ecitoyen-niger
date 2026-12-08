@@ -1,6 +1,6 @@
 <div class="bg-white rounded-lg shadow-sm p-8 max-w-2xl mx-auto mt-8">
     <h2 class="text-2xl font-bold mb-2" style="color: var(--niger-orange);">
-        🪪 Vérification d'identité
+        Vérification d'identité
     </h2>
     <p class="text-sm text-gray-600 mb-6">
         Pour soumettre des projets citoyens, vous devez vérifier votre identité.
@@ -8,7 +8,7 @@
 
     <?php if (!empty($erreur)): ?>
         <div class="bg-red-50 border-l-4 border-red-500 p-4 mb-4">
-            <p class="text-sm text-red-700">⚠️ <?= htmlspecialchars($erreur) ?></p>
+            <p class="text-sm text-red-700"><?= htmlspecialchars($erreur) ?></p>
         </div>
     <?php endif; ?>
 
@@ -72,7 +72,7 @@
                     class="w-full px-3 py-2 border border-gray-300 rounded">
             </div>
 
-            <button type="submit" class="btn-primary w-full">📤 Soumettre la vérification</button>
+            <button type="submit" class="btn-primary w-full">Soumettre la vérification</button>
         </form>
     <?php endif; ?>
 </div>

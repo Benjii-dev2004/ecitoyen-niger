@@ -574,6 +574,8 @@ public function trouverPourInstruction(int $idSoumission): ?array
             s.created_at,
             s.updated_at,
             c.nom AS categorie_nom,
+            s.id_categorie_suggeree_ia,
+            cat_ia.nom AS categorie_suggeree_nom,
             -- Champs spécifiques DOLÉANCE (NULL si projet)
             d.urgence,
             -- Champs spécifiques PROJET (NULL si doléance)
@@ -591,6 +593,7 @@ public function trouverPourInstruction(int $idSoumission): ?array
         LEFT JOIN doleances d  ON s.id_soumission = d.id_soumission
         LEFT JOIN projets p    ON s.id_soumission = p.id_soumission
         LEFT JOIN categories c ON s.id_categorie = c.id_categorie
+        LEFT JOIN categories cat_ia ON s.id_categorie_suggeree_ia = cat_ia.id_categorie
         LEFT JOIN services serv ON s.id_service_affecte = serv.id_service
         LEFT JOIN users agent   ON s.id_agent_instructeur = agent.id_user
         WHERE s.id_soumission = :id
@@ -859,5 +862,136 @@ public function listerToutParService(int $idService): array
     $statement->bindValue(':id_service', $idService, PDO::PARAM_INT);
     $statement->execute();
     return $statement->fetchAll(PDO::FETCH_ASSOC);
+}
+/**
+ * Liste TOUTES les soumissions de la plateforme (tous services, tous statuts),
+ * pour la supervision admin (lecture). Calquée sur listerToutParService()
+ * mais SANS filtre service. Filtres optionnels par type et statut.
+ *
+ * @param array $filtres ['type' => string|null, 'statut' => string|null]
+ * @return array
+ */
+public function listerTout(array $filtres = []): array
+{
+    $type   = $filtres['type']   ?? null;
+    $statut = $filtres['statut'] ?? null;
+
+    $sql = "
+        SELECT s.id_soumission, s.reference, s.type, s.titre, s.statut,
+               s.region, s.created_at,
+               c.nom AS categorie_nom,
+               serv.nom AS service_nom
+        FROM soumissions s
+        LEFT JOIN categories c   ON s.id_categorie = c.id_categorie
+        LEFT JOIN services serv  ON s.id_service_affecte = serv.id_service
+        WHERE (s.type = :type     OR :type_check IS NULL)
+          AND (s.statut = :statut OR :statut_check IS NULL)
+        ORDER BY s.created_at DESC
+    ";
+    $statement = $this->db->prepare($sql);
+    $statement->bindValue(':type', $type, PDO::PARAM_STR);
+    $statement->bindValue(':type_check', $type, PDO::PARAM_STR);
+    $statement->bindValue(':statut', $statut, PDO::PARAM_STR);
+    $statement->bindValue(':statut_check', $statut, PDO::PARAM_STR);
+    $statement->execute();
+    return $statement->fetchAll(PDO::FETCH_ASSOC);
+}
+/**
+ * Compte les soumissions regroupées par statut (agrégation GROUP BY).
+ * @param bool $exclureRejete  true = exclut les rejetées (pages publiques)
+ * @return array<string,int>  ex : ['soumis'=>3, 'affecte'=>5] (statuts présents seulement)
+ */
+public function compterParStatut(bool $exclureRejete = false): array
+{
+    $where = $exclureRejete ? "WHERE statut != 'rejete'" : "";
+    $statement = $this->db->query("SELECT statut, COUNT(*) AS total FROM soumissions {$where} GROUP BY statut");
+    $resultat = [];
+    foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $ligne) {
+        $resultat[$ligne['statut']] = (int) $ligne['total'];
+    }
+    return $resultat;
+}
+/**
+ * Compte les soumissions regroupées par type (doleance / projet).
+ * @param bool $exclureRejete  true = exclut les rejetées (pages publiques)
+ * @return array<string,int>
+ */
+public function compterParType(bool $exclureRejete = false): array
+{
+    $where = $exclureRejete ? "WHERE statut != 'rejete'" : "";
+    $statement = $this->db->query("SELECT type, COUNT(*) AS total FROM soumissions {$where} GROUP BY type");
+    $resultat = [];
+    foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $ligne) {
+        $resultat[$ligne['type']] = (int) $ligne['total'];
+    }
+    return $resultat;
+}
+/**
+ * Compte les soumissions regroupées par région (open data).
+ * @param bool $exclureRejete  true = exclut les rejetées (pages publiques)
+ * @return array<string,int>  trié par effectif décroissant
+ */
+public function compterParRegion(bool $exclureRejete = false): array
+{
+    $where = $exclureRejete ? "WHERE statut != 'rejete'" : "";
+    $statement = $this->db->query("SELECT region, COUNT(*) AS total FROM soumissions {$where} GROUP BY region ORDER BY total DESC");
+    $resultat = [];
+    foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $ligne) {
+        $resultat[$ligne['region']] = (int) $ligne['total'];
+    }
+    return $resultat;
+}
+/**
+ * Compte les soumissions regroupées par service affecté.
+ * Les soumissions sans service (id_service_affecte NULL) sont regroupées
+ * sous la clé « Non affecté » (via COALESCE).
+ * @return array<string,int>  ex : ['Hydraulique'=>4, 'Non affecté'=>7]
+ */
+public function compterParService(): array
+{
+    $sql = "
+        SELECT COALESCE(serv.nom, 'Non affecté') AS service_nom, COUNT(*) AS total
+        FROM soumissions s
+        LEFT JOIN services serv ON s.id_service_affecte = serv.id_service
+        GROUP BY service_nom
+        ORDER BY total DESC
+    ";
+    $statement = $this->db->query($sql);
+    $resultat = [];
+    foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $ligne) {
+        $resultat[$ligne['service_nom']] = (int) $ligne['total'];
+    }
+    return $resultat;
+}
+/**
+ * Liste les soumissions GÉOLOCALISÉES pour la carte publique.
+ * Tous types, coordonnées non nulles, exclut les rejetées (cachées du public).
+ * @return array  id_soumission, reference, titre, type, statut, latitude, longitude
+ */
+public function listerGeolocalisees(): array
+{
+    $sql = "
+        SELECT s.id_soumission, s.reference, s.titre, s.type, s.statut,
+               s.latitude, s.longitude
+        FROM soumissions s
+        WHERE s.latitude IS NOT NULL
+          AND s.longitude IS NOT NULL
+          AND s.statut != 'rejete'
+        ORDER BY s.created_at DESC
+    ";
+    return $this->db->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+}
+/**
+ * Enregistre la catégorie suggérée par l'IA pour une soumission.
+ * @param int|null $idCategorie  id suggéré (déjà validé par l'appelant) ou null pour effacer
+ */
+public function enregistrerCategorieSuggeree(int $idSoumission, ?int $idCategorie): bool
+{
+    $sql = "UPDATE soumissions SET id_categorie_suggeree_ia = :cat WHERE id_soumission = :id";
+    $statement = $this->db->prepare($sql);
+    return $statement->execute([
+        'cat' => $idCategorie,
+        'id'  => $idSoumission,
+    ]);
 }
 }

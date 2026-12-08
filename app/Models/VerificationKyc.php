@@ -7,6 +7,8 @@ use PDO;
 class VerificationKyc extends BaseModel
 {
     protected string $table = 'verifications_kyc';
+    // PK non déductible par rtrim('verifications_kyc','s') → déclaration explicite (cf. CLAUDE.md §4.1)
+    protected ?string $cleePrimaire = 'id_verification';
 
     /**
      * Trouve la vérification KYC d'un utilisateur.
@@ -93,5 +95,19 @@ class VerificationKyc extends BaseModel
             'id_agent' => $idAgent,
             'motif' => $motif,
         ]);
+    }
+
+    /**
+     * Compte les vérifications KYC regroupées par statut (agrégation GROUP BY).
+     * @return array<string,int>  ex : ['en_attente'=>2, 'verifie'=>5]
+     */
+    public function compterParStatut(): array
+    {
+        $statement = $this->db->query("SELECT statut, COUNT(*) AS total FROM verifications_kyc GROUP BY statut");
+        $resultat = [];
+        foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $ligne) {
+            $resultat[$ligne['statut']] = (int) $ligne['total'];
+        }
+        return $resultat;
     }
 }

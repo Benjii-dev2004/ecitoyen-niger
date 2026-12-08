@@ -1,11 +1,11 @@
 <div class="bg-white rounded-lg shadow-sm p-6">
     <div class="flex justify-between items-center mb-6 pb-4 border-b">
         <div>
-            <h2 class="text-2xl font-bold">📋 Services administratifs</h2>
+            <h2 class="text-2xl font-bold">Services administratifs</h2>
             <p class="text-sm text-gray-600 mt-1"><?= $total ?> service<?= $total > 1 ? 's' : '' ?> enregistré<?= $total > 1 ? 's' : '' ?></p>
         </div>
         <a href="/ecitoyen-niger/public/services/creer" class="btn-primary">
-            ➕ Nouveau service
+            Nouveau service
         </a>
     </div>
 

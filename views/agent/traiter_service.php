@@ -31,10 +31,10 @@ $libellesStatut = [
     <a href="<?= $base ?>/agent/service" class="text-blue-600 hover:underline text-sm mb-4 inline-block">← Retour à mon service</a>
 
     <?php if (!empty($flashSucces)): ?>
-        <div class="bg-green-50 border-l-4 border-green-500 text-green-800 p-3 rounded mb-4">✅ <?= htmlspecialchars($flashSucces) ?></div>
+        <div class="bg-green-50 border-l-4 border-green-500 text-green-800 p-3 rounded mb-4"><?= htmlspecialchars($flashSucces) ?></div>
     <?php endif; ?>
     <?php if (!empty($flashErreur)): ?>
-        <div class="bg-red-50 border-l-4 border-red-500 text-red-800 p-3 rounded mb-4">⚠️ <?= htmlspecialchars($flashErreur) ?></div>
+        <div class="bg-red-50 border-l-4 border-red-500 text-red-800 p-3 rounded mb-4"><?= htmlspecialchars($flashErreur) ?></div>
     <?php endif; ?>
 
     <!-- Détails -->
@@ -48,29 +48,29 @@ $libellesStatut = [
         </div>
         <h1 class="text-2xl font-bold text-gray-900 mb-4"><?= htmlspecialchars($dossier['titre']) ?></h1>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6 text-sm">
-            <div><p class="text-xs uppercase text-gray-500 mb-1">📍 Localisation</p>
+            <div><p class="text-xs uppercase text-gray-500 mb-1">Localisation</p>
                 <p class="text-gray-800"><?= htmlspecialchars($dossier['region']) ?><?= !empty($dossier['quartier']) ? ' — ' . htmlspecialchars($dossier['quartier']) : '' ?></p></div>
-            <div><p class="text-xs uppercase text-gray-500 mb-1">📞 Contact</p>
+            <div><p class="text-xs uppercase text-gray-500 mb-1">Contact</p>
                 <p class="text-gray-800"><?= htmlspecialchars($dossier['contact_nom'] ?? '—') ?><?= !empty($dossier['contact_telephone']) ? ' · ' . htmlspecialchars($dossier['contact_telephone']) : '' ?></p></div>
         </div>
-        <div><p class="text-xs uppercase text-gray-500 mb-2">📝 Description</p>
+        <div><p class="text-xs uppercase text-gray-500 mb-2">Description</p>
             <p class="text-gray-800 whitespace-pre-line leading-relaxed"><?= htmlspecialchars($dossier['description']) ?></p></div>
     </article>
 
     <!-- Actions du service -->
     <div class="bg-white rounded-lg shadow-md p-6 mb-6">
-        <h2 class="text-lg font-semibold text-gray-900 mb-4">⚙️ Traitement</h2>
+        <h2 class="text-lg font-semibold text-gray-900 mb-4">Traitement</h2>
         <?php if ($dossier['statut'] === 'affecte'): ?>
             <div class="flex flex-wrap gap-3">
                 <form method="POST" action="<?= $base ?>/agent/service/<?= $dossier['id_soumission'] ?>/traiter">
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
                     <input type="hidden" name="action" value="demarrer">
-                    <button type="submit" class="btn-primary">▶ Démarrer les travaux</button>
+                    <button type="submit" class="btn-primary">Démarrer les travaux</button>
                 </form>
                 <form method="POST" action="<?= $base ?>/agent/service/<?= $dossier['id_soumission'] ?>/traiter">
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
                     <input type="hidden" name="action" value="rejeter">
-                    <button type="submit" class="btn-danger">✖ Rejeter</button>
+                    <button type="submit" class="btn-danger">Rejeter</button>
                 </form>
             </div>
         <?php elseif ($dossier['statut'] === 'en_cours'): ?>
@@ -78,22 +78,22 @@ $libellesStatut = [
                 <form method="POST" action="<?= $base ?>/agent/service/<?= $dossier['id_soumission'] ?>/traiter">
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
                     <input type="hidden" name="action" value="terminer">
-                    <button type="submit" class="btn-primary">✔ Marquer comme terminé</button>
+                    <button type="submit" class="btn-primary">Marquer comme terminé</button>
                 </form>
                 <form method="POST" action="<?= $base ?>/agent/service/<?= $dossier['id_soumission'] ?>/traiter">
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
                     <input type="hidden" name="action" value="rejeter">
-                    <button type="submit" class="btn-danger">✖ Abandonner</button>
+                    <button type="submit" class="btn-danger">Abandonner</button>
                 </form>
             </div>
         <?php else: ?>
-            <p class="text-gray-600 text-sm">ℹ️ Dossier au statut « <strong><?= htmlspecialchars($libellesStatut[$dossier['statut']] ?? $dossier['statut']) ?></strong> ». Aucune action disponible.</p>
+            <p class="text-gray-600 text-sm">Dossier au statut « <strong><?= htmlspecialchars($libellesStatut[$dossier['statut']] ?? $dossier['statut']) ?></strong> ». Aucune action disponible.</p>
         <?php endif; ?>
     </div>
 
     <!-- Historique -->
     <div class="bg-white rounded-lg shadow-md p-6">
-        <h2 class="text-lg font-semibold text-gray-900 mb-4">🕓 Historique</h2>
+        <h2 class="text-lg font-semibold text-gray-900 mb-4">Historique</h2>
         <?php if (empty($historique)): ?>
             <p class="text-gray-500 text-sm">Aucun changement enregistré.</p>
         <?php else: ?>

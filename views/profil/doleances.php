@@ -50,7 +50,7 @@ $couleursUrgence = [
     <!-- En-tête -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
         <div>
-            <h1 class="text-3xl font-bold text-gray-900">📋 Mes doléances</h1>  <!-- ← adapté -->
+            <h1 class="text-3xl font-bold text-gray-900">Mes doléances</h1>  <!-- ← adapté -->
             <p class="text-gray-600 mt-1">
                 <?= count($doleances) ?> doléance<?= count($doleances) > 1 ? 's' : '' ?> soumise<?= count($doleances) > 1 ? 's' : '' ?>  <!-- ← adapté -->
             </p>
@@ -63,13 +63,13 @@ $couleursUrgence = [
     <!-- ÉTAT VIDE -->
     <?php if (empty($doleances)): ?>                                        <!-- ← adapté -->
         <div class="bg-white rounded-lg shadow-sm p-12 text-center">
-            <p class="text-5xl mb-4">📋</p>
+            <p class="text-5xl mb-4"></p>
             <p class="text-gray-700 text-lg mb-2">Vous n'avez pas encore soumis de doléance.</p>  <!-- ← adapté -->
             <p class="text-gray-500 mb-6">
                 Signalez un problème dans votre quartier dès maintenant.
             </p>
             <a href="<?= $base ?>/doleances/creer" class="btn-primary">     <!-- ← adapté -->
-                📋 Soumettre une doléance
+                Soumettre une doléance
             </a>
         </div>
     <?php else: ?>
@@ -96,7 +96,7 @@ $couleursUrgence = [
                         </span>
                         <?php if (!empty($dol['urgence'])): ?>              <!-- ← adapté : badge urgence -->
                             <span class="<?= $couleursUrgence[$dol['urgence']] ?? 'bg-gray-100' ?> px-2 py-1 rounded font-medium">
-                                ⚡ <?= htmlspecialchars(ucfirst($dol['urgence'])) ?>
+                                <?= htmlspecialchars(ucfirst($dol['urgence'])) ?>
                             </span>
                         <?php endif; ?>
                     </div>
@@ -108,9 +108,9 @@ $couleursUrgence = [
 
                     <!-- Métadonnées : catégorie + localisation -->
                     <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-600 mb-3">
-                        <span>🏷️ <?= htmlspecialchars($dol['categorie_nom'] ?? 'Sans catégorie') ?></span>
+                        <span><?= htmlspecialchars($dol['categorie_nom'] ?? 'Sans catégorie') ?></span>
                         <span class="text-gray-400">•</span>
-                        <span>📍 <?= htmlspecialchars($dol['region']) ?></span>
+                        <span><?= htmlspecialchars($dol['region']) ?></span>
                     </div>
 
                     <!-- Pied : date + soutiens -->
@@ -119,7 +119,7 @@ $couleursUrgence = [
                             Soumise <?= tempsRelatif($dol['created_at']) ?>  <!-- ← adapté -->
                         </span>
                         <span class="text-orange-600 font-semibold">       <!-- ← adapté couleur -->
-                            👍 <?= (int) $dol['nb_soutiens'] ?> soutien<?= $dol['nb_soutiens'] > 1 ? 's' : '' ?>
+                            <?= (int) $dol['nb_soutiens'] ?> soutien<?= $dol['nb_soutiens'] > 1 ? 's' : '' ?>
                         </span>
                     </div>
 

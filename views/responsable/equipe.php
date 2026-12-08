@@ -9,7 +9,7 @@ function badgeRole(string $role): string {
 ?>
 <div class="max-w-3xl mx-auto px-4 py-8">
     <div class="flex items-center justify-between mb-6">
-        <h1 class="text-3xl font-bold text-gray-900">👥 Mon équipe</h1>
+        <h1 class="text-3xl font-bold text-gray-900">Mon équipe</h1>
         <a href="<?= $base ?>/responsable" class="text-purple-600 hover:underline text-sm">← Tableau de bord</a>
     </div>
     <p class="text-gray-600 mb-6">Service <strong><?= htmlspecialchars($nomService ?? '—') ?></strong> · <?= count($equipe) ?> membre<?= count($equipe) > 1 ? 's' : '' ?></p>

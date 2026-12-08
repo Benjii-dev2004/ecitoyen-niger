@@ -1,233 +1,165 @@
 <?php
 // ============================================================
-// CALCUL DES VARIABLES D'ÉTAT POUR LE MENU DYNAMIQUE
+// VARIABLES D'ÉTAT POUR LE MENU DYNAMIQUE
 // ============================================================
-
-// Préfixe d'URL pour WAMP (sous-dossier du projet)
 $base = '/ecitoyen-niger/public';
-
-// État de connexion
 $estConnecte = isset($_SESSION['id_user']);
-
-// Rôle de l'utilisateur (null si non connecté)
-$role = $_SESSION['role'] ?? null;
-
-// Infos personnelles (pour affichage)
+$role   = $_SESSION['role'] ?? null;
 $prenom = $_SESSION['prenom'] ?? '';
-$nom = $_SESSION['nom'] ?? '';
+$nom    = $_SESSION['nom'] ?? '';
 
-// Page actuelle (pour détecter /login et /register)
 $uriActuelle = $_SERVER['REQUEST_URI'] ?? '';
-$estPageAuth = str_contains($uriActuelle, '/login') 
-            || str_contains($uriActuelle, '/register');
-?>
+$estPageAuth = str_contains($uriActuelle, '/login') || str_contains($uriActuelle, '/register');
 
+// Chemin courant nettoyé (sans préfixe WAMP ni query) → pour l'onglet actif du menu
+$cheminActuel = parse_url($uriActuelle, PHP_URL_PATH) ?? '/';
+if (str_starts_with($cheminActuel, $base)) {
+    $cheminActuel = substr($cheminActuel, strlen($base));
+}
+$cheminActuel = rtrim($cheminActuel, '/') ?: '/';
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= $titre ?? 'e-Citoyen Niger' ?> | e-Citoyen Niger</title>
+    <title><?= htmlspecialchars($titre ?? 'e-Citoyen Niger') ?> | e-Citoyen Niger</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css">
-
-    <!-- Ressources CSS additionnelles spécifiques à la vue (injectées par le contrôleur) -->
     <?= $cssAdditionnel ?? '' ?>
-
     <style>
         :root {
             --niger-orange: #E05206;
             --niger-vert: #0DB02B;
             --niger-blanc: #FFFFFF;
-            --niger-noir: #1A1A1A;
-            --gris-clair: #F5F5F5;
+            --niger-noir: #1F2430;
+            --gris-clair: #F4F5F7;
             --gris-moyen: #6B7280;
         }
-        body { 
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: var(--gris-clair);
-            color: var(--niger-noir);
+            color: #1A1A1A;
+            -webkit-font-smoothing: antialiased;
         }
-        .bandeau-drapeau {
-            display: flex;
-            height: 4px;
-        }
+
+        /* Bandeau drapeau */
+        .bandeau-drapeau { display: flex; height: 4px; }
         .bandeau-drapeau div { flex: 1; }
         .bandeau-orange { background-color: var(--niger-orange); }
-        .bandeau-blanc { background-color: var(--niger-blanc); border-top: 1px solid #ddd; border-bottom: 1px solid #ddd; }
-        .bandeau-vert { background-color: var(--niger-vert); }
-        
-        .btn-primary {
-            background-color: var(--niger-orange);
-            color: white;
-            padding: 8px 16px;
-            border-radius: 4px;
-            font-weight: 600;
-            display: inline-block;
-            transition: background-color 0.2s;
+        .bandeau-blanc  { background-color: var(--niger-blanc); border-top: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; }
+        .bandeau-vert   { background-color: var(--niger-vert); }
+
+        /* Boutons */
+        .btn-primary, .btn-secondary, .btn-danger {
+            padding: 9px 18px; border-radius: 8px; font-weight: 600;
+            display: inline-block; transition: all .15s ease; cursor: pointer; line-height: 1.2;
         }
-        .btn-primary:hover { background-color: #B84105; }
-        
-        .btn-secondary {
-            background-color: white;
-            color: var(--niger-noir);
-            padding: 8px 16px;
-            border-radius: 4px;
-            font-weight: 600;
-            border: 1px solid #ddd;
-            display: inline-block;
+        .btn-primary { background-color: var(--niger-orange); color: #fff; }
+        .btn-primary:hover { background-color: #c2470a; }
+        .btn-secondary { background-color: #fff; color: #1A1A1A; border: 1px solid #d1d5db; }
+        .btn-secondary:hover { background-color: var(--gris-clair); border-color: #9ca3af; }
+        .btn-danger { background-color: #DC2626; color: #fff; }
+        .btn-danger:hover { background-color: #b91c1c; }
+
+        /* En-tête institutionnel */
+        header.gouvernement { background-color: #fff; border-bottom: 1px solid #e5e7eb; padding: 12px 0; }
+
+        /* Navigation */
+        nav.principal { background-color: var(--niger-noir); }
+        nav.principal .nav-lien {
+            color: #d1d5db; margin-right: 22px; font-weight: 500; font-size: 0.95rem;
+            padding: 14px 0; display: inline-block; background: none; cursor: pointer;
+            border-bottom: 3px solid transparent; transition: color .15s ease, border-color .15s ease;
         }
-        .btn-secondary:hover { background-color: var(--gris-clair); }
-        
-        .btn-danger {
-            background-color: #DC2626;
-            color: white;
-            padding: 8px 16px;
-            border-radius: 4px;
-            font-weight: 600;
-            display: inline-block;
-        }
-        
-        header.gouvernement {
-            background-color: white;
-            border-bottom: 3px solid var(--niger-orange);
-            padding: 16px 0;
-        }
-        
-        nav.principal {
-            background-color: var(--niger-noir);
-            color: white;
-            padding: 12px 0;
-        }
-        nav.principal a {
-            color: white;
-            margin-right: 24px;
-            font-weight: 500;
-        }
-        nav.principal a:hover { color: var(--niger-orange); }
-        
-        footer.officiel {
-            background-color: var(--niger-noir);
-            color: white;
-            padding: 32px 0;
-            margin-top: 48px;
-        }
+        nav.principal .nav-lien:hover { color: #fff; }
+        nav.principal .nav-lien.actif { color: var(--niger-orange); border-bottom-color: var(--niger-orange); }
+
+        /* Footer */
+        footer.officiel { background-color: var(--niger-noir); color: #fff; padding: 32px 0; margin-top: 48px; }
     </style>
 </head>
 <body>
-    <!-- Bandeau aux couleurs du Niger -->
-    <div class="bandeau-drapeau">
-        <div class="bandeau-orange"></div>
-        <div class="bandeau-blanc"></div>
-        <div class="bandeau-vert"></div>
-    </div>
+    <div class="bandeau-drapeau"><div class="bandeau-orange"></div><div class="bandeau-blanc"></div><div class="bandeau-vert"></div></div>
 
-    <!-- Header officiel -->
+    <!-- ============================ EN-TÊTE ============================ -->
     <header class="gouvernement">
         <div class="container mx-auto px-4 flex items-center justify-between gap-4">
-
-            <!-- BLOC GAUCHE : Armoirie + identité nationale -->
-            <div class="flex items-center gap-4">
-                <!-- Armoirie de la République du Niger -->
+            <!-- Gauche : armoirie + identité nationale -->
+            <a href="<?= $base ?>/" class="flex items-center gap-3 group">
                 <img src="<?= $base ?>/images/armoirie-niger.png"
                      alt="Armoiries de la République du Niger"
-                     class="h-16 w-auto flex-shrink-0">
-
-                <!-- Texte identité nationale -->
-                <div>
-                    <p class="text-xs text-gray-600 uppercase tracking-wide">République du Niger</p>
-                    <p class="text-xs text-gray-600 italic">Fraternité — Travail — Progrès</p>
-                    <h1 class="text-2xl font-bold mt-1" style="color: var(--niger-orange);">e-Citoyen Niger</h1>
-                </div>
-            </div>
-
-            <!-- BLOC DROITE : ANSI -->
-            <div class="text-right text-sm">
-                <p class="font-semibold">ANSI</p>
-                <p class="text-gray-600">Agence Nationale pour la</p>
-                <p class="text-gray-600">Société de l'Information</p>
-            </div>
-
+                     class="h-11 md:h-12 w-auto flex-shrink-0">
+                <span class="leading-tight">
+                    <span class="block text-[11px] text-gray-500 uppercase tracking-wide">République du Niger</span>
+                    <span class="block text-lg md:text-xl font-bold group-hover:opacity-90" style="color: var(--niger-orange);">e-Citoyen Niger</span>
+                </span>
+            </a>
+            <!-- Droite : logo ANSI (wordmark sans l'emblème, pour éviter la redondance avec l'armoirie) -->
+            <img src="<?= $base ?>/images/ansi-wordmark.png"
+                 alt="ANSI — Agence Nationale pour la Société de l'Information"
+                 class="h-8 md:h-10 w-auto flex-shrink-0">
         </div>
     </header>
 
-    <!-- Navigation principale (dynamique selon le rôle) -->
+    <!-- ============================ NAVIGATION ============================ -->
     <nav class="principal">
-        <div class="container mx-auto px-4 flex justify-between items-center">
+        <div class="container mx-auto px-4 flex flex-wrap justify-between items-center gap-x-4">
 
             <?php if ($estPageAuth): ?>
-                <!-- ============================================ -->
-                <!-- CAS 1 : Page /login ou /register             -->
-                <!-- Menu réduit : juste un retour à l'accueil    -->
-                <!-- ============================================ -->
-                <a href="<?= $base ?>/" class="text-orange-400 hover:underline">
-                    ← Retour à l'accueil
-                </a>
-                <div></div> <!-- Spacer pour que le flex justify-between marche -->
+                <a href="<?= $base ?>/" class="nav-lien">← Retour à l'accueil</a>
+                <span></span>
 
             <?php elseif ($estConnecte): ?>
-                <!-- ============================================ -->
-                <!-- CAS 2 : Utilisateur connecté                 -->
-                <!-- Menu spécifique au rôle                      -->
-                <!-- ============================================ -->
-                <div>
+                <div class="flex flex-wrap items-center">
                     <?php switch ($role):
                         case 'admin': ?>
-                            <!-- Menu Admin -->
-                            <a href="<?= $base ?>/admin">Tableau de bord</a>
-                            <a href="<?= $base ?>/admin/utilisateurs">Utilisateurs</a>
-                            <a href="<?= $base ?>/services">Services</a>
-                            <a href="<?= $base ?>/admin/categories">Catégories</a>
-                            <a href="<?= $base ?>/admin/soumissions">Soumissions</a>
-                            <a href="<?= $base ?>/admin/kyc">KYC</a>
-                            <a href="<?= $base ?>/admin/statistiques">Stats</a>
+                            <?= navLien($base, '/admin', 'Tableau de bord', $cheminActuel, true) ?>
+                            <?= navLien($base, '/admin/utilisateurs', 'Utilisateurs', $cheminActuel) ?>
+                            <?= navLien($base, '/services', 'Services', $cheminActuel) ?>
+                            <?= navLien($base, '/admin/categories', 'Catégories', $cheminActuel) ?>
+                            <?= navLien($base, '/admin/soumissions', 'Soumissions', $cheminActuel) ?>
+                            <?= navLien($base, '/admin/kyc', 'KYC', $cheminActuel) ?>
+                            <?= navLien($base, '/admin/statistiques', 'Statistiques', $cheminActuel) ?>
                             <?php break;
 
                         case 'agent': ?>
-                            <!-- Menu Agent -->
-                            <a href="<?= $base ?>/agent">Tableau de bord</a>
+                            <?= navLien($base, '/agent', 'Tableau de bord', $cheminActuel, true) ?>
                             <?php if (($_SESSION['nom_service'] ?? '') === 'Affectation'): ?>
-                                <a href="<?= $base ?>/agent/soumissions">Soumissions à instruire</a>
+                                <?= navLien($base, '/agent/soumissions', 'Soumissions à instruire', $cheminActuel) ?>
+                                <?= navLien($base, '/admin/kyc', 'KYC à valider', $cheminActuel) ?>
                             <?php else: ?>
-                                <a href="<?= $base ?>/agent/service">Mon service</a>
+                                <?= navLien($base, '/agent/service', 'Mon service', $cheminActuel) ?>
                             <?php endif; ?>
-                            <a href="<?= $base ?>/agent/kyc">KYC à vérifier</a>
-                            <a href="<?= $base ?>/doleances">Doléances</a>
-                            <a href="<?= $base ?>/projets">Projets</a>
-                            <a href="<?= $base ?>/carte">Carte</a>
+                            <?= navLien($base, '/doleances', 'Doléances', $cheminActuel) ?>
+                            <?= navLien($base, '/projets', 'Projets', $cheminActuel) ?>
+                            <?= navLien($base, '/carte', 'Carte', $cheminActuel) ?>
                             <?php break;
 
                         case 'responsable': ?>
-                            <!-- Menu Responsable -->
-                            <a href="<?= $base ?>/responsable">Tableau de bord</a>
-                            <a href="<?= $base ?>/responsable/soumissions">Dossiers du service</a>
-                            <a href="<?= $base ?>/responsable/equipe">Mon équipe</a>
-                            <!-- <a href="<?= $base ?>/responsable/statistiques">Statistiques</a>-->
-                            <a href="<?= $base ?>/doleances">Doléances</a>
-                            <a href="<?= $base ?>/projets">Projets</a>
+                            <?= navLien($base, '/responsable', 'Tableau de bord', $cheminActuel, true) ?>
+                            <?= navLien($base, '/responsable/soumissions', 'Dossiers du service', $cheminActuel) ?>
+                            <?= navLien($base, '/responsable/equipe', 'Mon équipe', $cheminActuel) ?>
+                            <?= navLien($base, '/doleances', 'Doléances', $cheminActuel) ?>
+                            <?= navLien($base, '/projets', 'Projets', $cheminActuel) ?>
                             <?php break;
 
                         case 'porteur_projet': ?>
-                            <!-- Menu Porteur -->
-                            <a href="<?= $base ?>/profil">Tableau de bord</a>
-                            <a href="<?= $base ?>/profil/doleances">Mes doléances</a>
-                            <a href="<?= $base ?>/profil/projets">Mes projets</a>
-                            <a href="<?= $base ?>/doleances">Doléances</a>
-                            <a href="<?= $base ?>/projets">Projets</a>
-                            <a href="<?= $base ?>/carte">Carte</a>
+                            <?= navLien($base, '/profil', 'Tableau de bord', $cheminActuel, true) ?>
+                            <?= navLien($base, '/profil/doleances', 'Mes doléances', $cheminActuel) ?>
+                            <?= navLien($base, '/profil/projets', 'Mes projets', $cheminActuel) ?>
+                            <?= navLien($base, '/doleances', 'Doléances', $cheminActuel) ?>
+                            <?= navLien($base, '/projets', 'Projets', $cheminActuel) ?>
+                            <?= navLien($base, '/carte', 'Carte', $cheminActuel) ?>
                             <?php break;
                     endswitch; ?>
                 </div>
-                
-                <!-- Bloc de droite : nom + badge + déconnexion (commun à tous les rôles) -->
-                <div class="text-sm flex items-center">
-                    <!-- Nom complet -->
-                    <span class="mr-2">
-                        👤 <?= htmlspecialchars($prenom) ?> <?= htmlspecialchars($nom) ?>
-                    </span>
 
-                    <!-- Badge coloré du rôle -->
+                <!-- Droite : nom + badge rôle + déconnexion -->
+                <div class="text-sm flex items-center gap-3 text-gray-200">
+                    <span class="inline-flex items-center gap-1.5">
+                        <?= icone('utilisateur', 'w-4 h-4') ?> <?= htmlspecialchars($prenom) ?> <?= htmlspecialchars($nom) ?>
+                    </span>
                     <?php
-                    // Calcul de la couleur et du libellé selon le rôle
                     [$couleurBadge, $libelleBadge] = match ($role) {
                         'admin'          => ['bg-red-600 text-white',    'Admin'],
                         'agent'          => ['bg-blue-600 text-white',   'Agent'],
@@ -236,172 +168,141 @@ $estPageAuth = str_contains($uriActuelle, '/login')
                         default          => ['bg-gray-500 text-white',   'Utilisateur'],
                     };
                     ?>
-                    <span class="inline-block px-2 py-1 rounded text-xs font-semibold mr-3 <?= $couleurBadge ?>">
-                        <?= $libelleBadge ?>
-                    </span>
-
-                    <!-- Bouton déconnexion -->
-                    <form method="POST" action="<?= $base ?>/logout" class="inline">
-                        <button type="submit" class="text-orange-400 hover:underline">
-                            🚪 Déconnexion
-                        </button>
-                    </form>
+                    <span class="inline-block px-2 py-0.5 rounded text-xs font-semibold <?= $couleurBadge ?>"><?= $libelleBadge ?></span>
+                    <button type="button" id="btn-logout" class="nav-lien inline-flex items-center gap-1.5" style="border:0;padding:14px 0;">
+                        <?= icone('deconnexion', 'w-4 h-4') ?> Déconnexion
+                    </button>
                 </div>
 
             <?php else: ?>
-                <!-- ============================================ -->
-                <!-- CAS 3 : Visiteur non connecté                -->
-                <!-- Menu public complet                          -->
-                <!-- ============================================ -->
-                <div>
-                    <a href="<?= $base ?>/">Accueil</a>
-                    <a href="<?= $base ?>/doleances">Doléances</a>
-                    <a href="<?= $base ?>/projets">Projets</a>
-                    <a href="<?= $base ?>/doleances/suivre">Suivre ma doléance</a>
-                     <a href="<?= $base ?>/projets/suivre">Suivre un projet</a>
-                    <a href="<?= $base ?>/carte">Carte</a>
-                    <a href="<?= $base ?>/statistiques">Statistiques</a>
+                <div class="flex flex-wrap items-center">
+                    <?= navLien($base, '/', 'Accueil', $cheminActuel, true) ?>
+                    <?= navLien($base, '/doleances', 'Doléances', $cheminActuel) ?>
+                    <?= navLien($base, '/projets', 'Projets', $cheminActuel) ?>
+                    <?= navLien($base, '/doleances/suivre', 'Suivre une doléance', $cheminActuel) ?>
+                    <?= navLien($base, '/projets/suivre', 'Suivre un projet', $cheminActuel) ?>
+                    <?= navLien($base, '/carte', 'Carte', $cheminActuel) ?>
+                    <?= navLien($base, '/statistiques', 'Statistiques', $cheminActuel) ?>
                 </div>
-                <div class="text-sm">
-                    <a href="<?= $base ?>/login" class="text-orange-400 hover:underline mr-3">
-                        🔐 Connexion
+                <div class="text-sm flex items-center gap-3 py-2">
+                    <a href="<?= $base ?>/login"
+                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-gray-400 text-gray-100 hover:bg-white hover:text-gray-900 transition">
+                        <?= icone('connexion', 'w-4 h-4') ?> Connexion
                     </a>
-                    <a href="<?= $base ?>/register" class="text-orange-400 hover:underline">
-                        ✨ Créer un compte
+                    <a href="<?= $base ?>/register"
+                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md font-semibold text-white transition"
+                       style="background-color: var(--niger-orange);"
+                       onmouseover="this.style.backgroundColor='#c2470a'" onmouseout="this.style.backgroundColor='var(--niger-orange)'">
+                        <?= icone('creer-compte', 'w-4 h-4') ?> Créer un compte
                     </a>
                 </div>
-
             <?php endif; ?>
 
         </div>
     </nav>
 
-    <!-- Contenu principal injecté ici -->
     <main class="container mx-auto px-4 py-8">
         <?= $contenu ?>
     </main>
 
-    <!-- ============================================ -->
-    <!-- MODAL : Connexion requise pour interaction   -->
-    <!-- ============================================ -->
+    <!-- ============================ MODAL : connexion requise ============================ -->
     <div id="modal-login" class="hidden fixed inset-0 z-50 flex items-center justify-center px-4">
-        <!-- Overlay sombre (clic dessus = fermer) -->
         <div id="modal-login-overlay" class="absolute inset-0 bg-black bg-opacity-50"></div>
-
-        <!-- Contenu modal -->
         <div class="relative bg-white rounded-lg shadow-2xl max-w-md w-full p-6 z-10">
-            <!-- Bouton de fermeture en haut à droite -->
-            <button type="button"
-                    id="modal-login-close"
-                    aria-label="Fermer"
-                    class="absolute top-3 right-3 text-gray-400 hover:text-gray-700 text-2xl leading-none">
-                ✕
+            <button type="button" id="modal-login-close" aria-label="Fermer" class="absolute top-3 right-3 text-gray-400 hover:text-gray-700">
+                <?= icone('fermer', 'w-6 h-6') ?>
             </button>
-
-            <!-- Titre -->
-            <h2 class="text-xl font-bold mb-3" style="color: var(--niger-orange);">
-                🔐 Connexion requise
+            <h2 class="text-xl font-bold mb-3 inline-flex items-center gap-2" style="color: var(--niger-orange);">
+                <?= icone('cadenas', 'w-5 h-5') ?> Connexion requise
             </h2>
-
-            <!-- Message dynamique (sera modifié par JS selon l'action) -->
             <p id="modal-login-message" class="text-gray-700 mb-6">
                 Pour interagir avec cette doléance, vous devez être connecté ou créer un compte.
             </p>
-
-            <!-- Actions -->
             <div class="flex flex-col sm:flex-row gap-3">
-                <a href="<?= $base ?>/login" class="btn-primary text-center flex-1">
-                    🔐 Se connecter
+                <a href="<?= $base ?>/login" class="btn-primary text-center flex-1 inline-flex items-center justify-center gap-2">
+                    <?= icone('connexion', 'w-5 h-5') ?> Se connecter
                 </a>
-                <a href="<?= $base ?>/register" class="btn-secondary text-center flex-1">
-                    ✨ Créer un compte
+                <a href="<?= $base ?>/register" class="btn-secondary text-center flex-1 inline-flex items-center justify-center gap-2">
+                    <?= icone('creer-compte', 'w-5 h-5') ?> Créer un compte
                 </a>
             </div>
-
-            <!-- Annuler -->
-            <button type="button"
-                    id="modal-login-cancel"
-                    class="w-full mt-3 text-gray-600 hover:underline text-sm">
+            <button type="button" id="modal-login-cancel" class="w-full mt-3 text-gray-600 hover:underline text-sm">
                 Annuler et continuer la consultation
             </button>
         </div>
     </div>
 
-    <!-- ============================================ -->
-    <!-- SCRIPT JAVASCRIPT pour gérer la modal        -->
-    <!-- ============================================ -->
+    <?php if ($estConnecte): ?>
+    <!-- ============================ MODAL : confirmation déconnexion ============================ -->
+    <div id="modal-logout" class="hidden fixed inset-0 z-50 flex items-center justify-center px-4">
+        <div id="modal-logout-overlay" class="absolute inset-0 bg-black bg-opacity-50"></div>
+        <div class="relative bg-white rounded-lg shadow-2xl max-w-sm w-full p-6 z-10">
+            <h2 class="text-lg font-bold mb-2 inline-flex items-center gap-2">
+                <?= icone('deconnexion', 'w-5 h-5') ?> Déconnexion
+            </h2>
+            <p class="text-gray-600 mb-6 text-sm">Voulez-vous vraiment vous déconnecter de votre espace ?</p>
+            <div class="flex gap-3 justify-end">
+                <button type="button" id="modal-logout-cancel" class="btn-secondary">Annuler</button>
+                <form method="POST" action="<?= $base ?>/logout" class="inline">
+                    <button type="submit" class="btn-danger">Se déconnecter</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <?php endif; ?>
+
+    <!-- ============================ SCRIPTS MODALES ============================ -->
     <script>
     (function () {
         'use strict';
 
-        const modal = document.getElementById('modal-login');
-        const overlay = document.getElementById('modal-login-overlay');
-        const btnClose = document.getElementById('modal-login-close');
-        const btnCancel = document.getElementById('modal-login-cancel');
-        const message = document.getElementById('modal-login-message');
+        function gererModal(idModal, idOverlay, idCancel) {
+            const modal = document.getElementById(idModal);
+            if (!modal) return null;
+            const overlay = document.getElementById(idOverlay);
+            const cancel = idCancel ? document.getElementById(idCancel) : null;
+            let focusPrecedent = null;
 
-        // Élément qui avait le focus avant ouverture (pour le restaurer à la fermeture)
-        let elementFocusPrecedent = null;
+            function ouvrir() { focusPrecedent = document.activeElement; modal.classList.remove('hidden'); document.body.classList.add('overflow-hidden'); }
+            function fermer() { modal.classList.add('hidden'); document.body.classList.remove('overflow-hidden'); if (focusPrecedent) focusPrecedent.focus(); }
 
-        /**
-         * Ouvre la modal avec un message personnalisé.
-         * @param {string} texteMessage Texte à afficher (optionnel)
-         */
-        function ouvrirModal(texteMessage) {
-            if (texteMessage) {
-                message.textContent = texteMessage;
-            }
-            elementFocusPrecedent = document.activeElement;
-            modal.classList.remove('hidden');
-            document.body.classList.add('overflow-hidden');
-            // Focus sur le premier bouton de la modal (accessibilité)
-            btnClose.focus();
+            if (overlay) overlay.addEventListener('click', fermer);
+            if (cancel) cancel.addEventListener('click', fermer);
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && !modal.classList.contains('hidden')) fermer();
+            });
+            return { ouvrir, fermer };
         }
 
-        /**
-         * Ferme la modal.
-         */
-        function fermerModal() {
-            modal.classList.add('hidden');
-            document.body.classList.remove('overflow-hidden');
-            // Restaurer le focus sur l'élément qui avait le focus avant
-            if (elementFocusPrecedent) {
-                elementFocusPrecedent.focus();
-            }
-        }
+        // Modal de connexion
+        const login = gererModal('modal-login', 'modal-login-overlay', 'modal-login-cancel');
+        const btnLoginClose = document.getElementById('modal-login-close');
+        const loginMessage = document.getElementById('modal-login-message');
+        if (login && btnLoginClose) btnLoginClose.addEventListener('click', login.fermer);
+        window.ouvrirModalConnexion = function (texte) {
+            if (!login) return;
+            if (texte && loginMessage) loginMessage.textContent = texte;
+            login.ouvrir();
+        };
 
-        // Fermer la modal en cliquant sur la croix
-        btnClose.addEventListener('click', fermerModal);
-
-        // Fermer la modal en cliquant sur "Annuler"
-        btnCancel.addEventListener('click', fermerModal);
-
-        // Fermer la modal en cliquant sur l'overlay (en dehors du contenu)
-        overlay.addEventListener('click', fermerModal);
-
-        // Fermer la modal avec la touche Escape
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
-                fermerModal();
-            }
-        });
-
-        // Exposer ouvrirModal globalement pour que d'autres scripts puissent l'appeler
-        window.ouvrirModalConnexion = ouvrirModal;
+        // Modal de déconnexion
+        const logout = gererModal('modal-logout', 'modal-logout-overlay', 'modal-logout-cancel');
+        const btnLogout = document.getElementById('btn-logout');
+        if (logout && btnLogout) btnLogout.addEventListener('click', logout.ouvrir);
     })();
     </script>
 
-    <!-- Footer officiel -->
+    <!-- ============================ FOOTER ============================ -->
     <footer class="officiel">
         <div class="container mx-auto px-4">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <div>
                     <h3 class="font-bold text-lg mb-3" style="color: var(--niger-orange);">e-Citoyen Niger</h3>
-                    <p class="text-sm text-gray-300">Plateforme nationale de gouvernance citoyenne, développée par l'ANSI.</p>
+                    <p class="text-sm text-gray-300">Plateforme nationale de gouvernance citoyenne, développée par l'ANSI dans le cadre de la stratégie « Niger 2.0 ».</p>
                 </div>
                 <div>
                     <h3 class="font-bold text-lg mb-3">Liens utiles</h3>
-                    <ul class="text-sm text-gray-300">
+                    <ul class="text-sm text-gray-300 space-y-1">
                         <li>République du Niger</li>
                         <li>Ministère de la Communication</li>
                         <li>ANSI</li>
@@ -414,20 +315,13 @@ $estPageAuth = str_contains($uriActuelle, '/login')
                 </div>
             </div>
             <div class="border-t border-gray-700 mt-8 pt-4 text-center text-sm text-gray-400">
-                © <?= date('Y') ?> ANSI - République du Niger. Tous droits réservés.
+                © <?= date('Y') ?> ANSI — République du Niger. Tous droits réservés.
             </div>
         </div>
     </footer>
 
-    <!-- Bandeau aux couleurs du Niger (bas) -->
-    <div class="bandeau-drapeau">
-        <div class="bandeau-orange"></div>
-        <div class="bandeau-blanc"></div>
-        <div class="bandeau-vert"></div>
-    </div>
+    <div class="bandeau-drapeau"><div class="bandeau-orange"></div><div class="bandeau-blanc"></div><div class="bandeau-vert"></div></div>
 
-    <!-- Scripts JS additionnels spécifiques à la vue (injectés par le contrôleur) -->
     <?= $scriptAdditionnel ?? '' ?>
-
 </body>
 </html>

@@ -15,13 +15,13 @@ function tempsRelatif(string $dateSql): string {
     return date('d/m/Y', $timestamp);
 }
 
-// Mapping badges statut — ⚠️ INCLUT 'rejete' (cette page affiche les rejetés)
+// Mapping badges statut — INCLUT 'rejete' (cette page affiche les rejetés)
 $couleursStatut = [
     'soumis'         => 'bg-gray-200 text-gray-800',
     'en_instruction' => 'bg-orange-100 text-orange-800',
     'affecte'        => 'bg-blue-100 text-blue-800',
     'valide'         => 'bg-teal-100 text-teal-800',
-    'rejete'         => 'bg-red-100 text-red-800',     // 🆕 absent du fil public
+    'rejete'         => 'bg-red-100 text-red-800',     // absent du fil public
     'en_cours'       => 'bg-indigo-100 text-indigo-800',
     'termine'        => 'bg-green-100 text-green-800',
 ];
@@ -31,7 +31,7 @@ $libellesStatut = [
     'en_instruction' => 'En instruction',
     'affecte'        => 'Affecté',
     'valide'         => 'Validé',
-    'rejete'         => 'Rejeté',                       // 🆕
+    'rejete'         => 'Rejeté',                       // 
     'en_cours'       => 'En cours',
     'termine'        => 'Terminé',
 ];
@@ -42,7 +42,7 @@ $libellesStatut = [
     <!-- En-tête -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
         <div>
-            <h1 class="text-3xl font-bold text-gray-900">🌱 Mes projets</h1>
+            <h1 class="text-3xl font-bold text-gray-900">Mes projets</h1>
             <p class="text-gray-600 mt-1">
                 <?= count($projets) ?> projet<?= count($projets) > 1 ? 's' : '' ?> soumis
             </p>
@@ -57,13 +57,13 @@ $libellesStatut = [
     <!-- ============================================ -->
     <?php if (empty($projets)): ?>
         <div class="bg-white rounded-lg shadow-sm p-12 text-center">
-            <p class="text-5xl mb-4">🌱</p>
+            <p class="text-5xl mb-4"></p>
             <p class="text-gray-700 text-lg mb-2">Vous n'avez pas encore soumis de projet.</p>
             <p class="text-gray-500 mb-6">
                 Lancez votre première initiative citoyenne dès maintenant.
             </p>
             <a href="<?= $base ?>/projets/creer" class="btn-primary">
-                🌱 Soumettre un projet
+                Soumettre un projet
             </a>
         </div>
     <?php else: ?>
@@ -99,12 +99,12 @@ $libellesStatut = [
 
                     <!-- Métadonnées : catégorie + localisation -->
                     <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-600 mb-3">
-                        <span>🏷️ <?= htmlspecialchars($proj['categorie_nom'] ?? 'Sans catégorie') ?></span>
+                        <span><?= htmlspecialchars($proj['categorie_nom'] ?? 'Sans catégorie') ?></span>
                         <span class="text-gray-400">•</span>
-                        <span>📍 <?= htmlspecialchars($proj['region']) ?></span>
+                        <span><?= htmlspecialchars($proj['region']) ?></span>
                         <?php if (!empty($proj['organisation'])): ?>
                             <span class="text-gray-400">•</span>
-                            <span>🏢 <?= htmlspecialchars($proj['organisation']) ?></span>
+                            <span><?= htmlspecialchars($proj['organisation']) ?></span>
                         <?php endif; ?>
                     </div>
 
@@ -114,7 +114,7 @@ $libellesStatut = [
                             Soumis <?= tempsRelatif($proj['created_at']) ?>
                         </span>
                         <span class="text-green-600 font-semibold">
-                            👍 <?= (int) $proj['nb_soutiens'] ?> soutien<?= $proj['nb_soutiens'] > 1 ? 's' : '' ?>
+                            <?= (int) $proj['nb_soutiens'] ?> soutien<?= $proj['nb_soutiens'] > 1 ? 's' : '' ?>
                         </span>
                     </div>
 

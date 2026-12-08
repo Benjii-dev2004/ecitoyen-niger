@@ -2,7 +2,7 @@
     <!-- En-tête -->
     <div class="bg-white rounded-lg shadow-md p-8 mb-6">
         <h1 class="text-3xl font-bold text-gray-900 mb-2">
-            📝 Soumettre une doléance
+            Soumettre une doléance
         </h1>
         <p class="text-gray-600">
             Signalez un problème dans votre quartier. Aucune inscription requise.
@@ -13,7 +13,7 @@
     <!-- Message d'erreur éventuel -->
     <?php if (isset($erreur)): ?>
         <div class="bg-red-50 border-l-4 border-red-500 p-4 mb-6 rounded">
-            <p class="text-red-800">⚠️ <?= htmlspecialchars($erreur) ?></p>
+            <p class="text-red-800"><?= htmlspecialchars($erreur) ?></p>
         </div>
     <?php endif; ?>
 
@@ -145,10 +145,10 @@
                     <div class="flex flex-wrap gap-3">
                         <?php
                         $urgences = [
-                            'faible'   => '🟢 Faible',
-                            'moyenne'  => '🟡 Moyenne',
-                            'haute'    => '🟠 Haute',
-                            'critique' => '🔴 Critique',
+                            'faible'   => 'Faible',
+                            'moyenne'  => 'Moyenne',
+                            'haute'    => 'Haute',
+                            'critique' => 'Critique',
                         ];
                         $urgenceChoisie = $donnees['urgence'] ?? 'moyenne';
                         foreach ($urgences as $valeur => $libelle):
@@ -236,7 +236,7 @@
             <!-- ============================================ -->
             <div class="mt-6">
                 <label class="block text-sm font-medium text-gray-700 mb-2">
-                    📍 Position précise sur la carte
+                    Position précise sur la carte
                     <span class="text-gray-400 text-xs font-normal">(facultatif)</span>
                 </label>
 
@@ -293,9 +293,9 @@
                            hover:file:bg-orange-100 cursor-pointer">
 
                 <p class="text-xs text-gray-500">
-                    📷 Formats acceptés : JPEG, PNG &nbsp;•&nbsp;
-                    📦 Taille max : 5 Mo par photo &nbsp;•&nbsp;
-                    🖼️ Maximum : 3 photos
+                    Formats acceptés : JPEG, PNG &nbsp;•&nbsp;
+                    Taille max : 5 Mo par photo &nbsp;•&nbsp;
+                    Maximum : 3 photos
                 </p>
 
                 <!-- Zone d'aperçu (sera remplie par JS) -->
@@ -314,7 +314,7 @@
                 ← Annuler
             </a>
             <button type="submit" class="btn-primary">
-                📤 Soumettre la doléance
+                Soumettre la doléance
             </button>
         </div>
 
@@ -401,7 +401,7 @@ $scriptAdditionnel = <<<HTML
         inputLng.value = lngFmt;
 
         // Mise à jour de l'affichage utilisateur
-        affichage.textContent = "📌 Position sélectionnée : " + latFmt + ", " + lngFmt;
+        affichage.textContent = "Position sélectionnée : " + latFmt + ", " + lngFmt;
         affichage.classList.remove("italic", "text-gray-600");
         affichage.classList.add("text-green-700", "font-medium");
     }
@@ -469,7 +469,7 @@ $scriptAdditionnel = <<<HTML
     });
 
     function afficherErreur(message) {
-        erreurZone.textContent = "⚠️ " + message;
+        erreurZone.textContent = "" + message;
         erreurZone.classList.remove("hidden");
         apercu.classList.add("hidden");
     }

@@ -49,12 +49,12 @@ $libellesStatut = [
     <!-- Flash messages -->
     <?php if (!empty($flashSucces)): ?>
         <div class="bg-green-50 border-l-4 border-green-500 text-green-800 p-3 rounded mb-4">
-            ✅ <?= htmlspecialchars($flashSucces) ?>
+            <?= htmlspecialchars($flashSucces) ?>
         </div>
     <?php endif; ?>
     <?php if (!empty($flashErreur)): ?>
         <div class="bg-red-50 border-l-4 border-red-500 text-red-800 p-3 rounded mb-4">
-            ⚠️ <?= htmlspecialchars($flashErreur) ?>
+            <?= htmlspecialchars($flashErreur) ?>
         </div>
     <?php endif; ?>
 
@@ -77,7 +77,7 @@ $libellesStatut = [
         <!-- Métadonnées -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6 pb-6 border-b text-sm">
             <div>
-                <p class="text-xs uppercase tracking-wide text-gray-500 mb-1">📍 Localisation</p>
+                <p class="text-xs uppercase tracking-wide text-gray-500 mb-1">Localisation</p>
                 <p class="text-gray-800">
                     <?= htmlspecialchars($dossier['region']) ?>
                     <?= !empty($dossier['commune']) ? ', ' . htmlspecialchars($dossier['commune']) : '' ?>
@@ -85,11 +85,11 @@ $libellesStatut = [
                 </p>
             </div>
             <div>
-                <p class="text-xs uppercase tracking-wide text-gray-500 mb-1">🏷️ Catégorie</p>
+                <p class="text-xs uppercase tracking-wide text-gray-500 mb-1">Catégorie</p>
                 <p class="text-gray-800"><?= htmlspecialchars($dossier['categorie_nom'] ?? 'Sans catégorie') ?></p>
             </div>
             <div>
-                <p class="text-xs uppercase tracking-wide text-gray-500 mb-1">📞 Contact citoyen</p>
+                <p class="text-xs uppercase tracking-wide text-gray-500 mb-1">Contact citoyen</p>
                 <p class="text-gray-800">
                     <?= htmlspecialchars($dossier['contact_nom'] ?? '—') ?>
                     <?php if (!empty($dossier['contact_telephone'])): ?>
@@ -98,7 +98,7 @@ $libellesStatut = [
                 </p>
             </div>
             <div>
-                <p class="text-xs uppercase tracking-wide text-gray-500 mb-1">📅 Reçu</p>
+                <p class="text-xs uppercase tracking-wide text-gray-500 mb-1">Reçu</p>
                 <p class="text-gray-800"><?= tempsRelatif($dossier['created_at']) ?></p>
             </div>
         </div>
@@ -106,7 +106,7 @@ $libellesStatut = [
         <!-- Champs métier selon le type -->
         <?php if ($dossier['type'] === 'doleance' && !empty($dossier['urgence'])): ?>
             <div class="mb-4">
-                <p class="text-xs uppercase tracking-wide text-gray-500 mb-1">⚡ Urgence déclarée</p>
+                <p class="text-xs uppercase tracking-wide text-gray-500 mb-1">Urgence déclarée</p>
                 <p class="text-gray-800"><?= htmlspecialchars(ucfirst($dossier['urgence'])) ?></p>
             </div>
         <?php endif; ?>
@@ -115,13 +115,13 @@ $libellesStatut = [
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4 text-sm">
                 <?php if (!empty($dossier['organisation_porteuse'])): ?>
                     <div>
-                        <p class="text-xs uppercase tracking-wide text-gray-500 mb-1">🏢 Organisation</p>
+                        <p class="text-xs uppercase tracking-wide text-gray-500 mb-1">Organisation</p>
                         <p class="text-gray-800"><?= htmlspecialchars($dossier['organisation_porteuse']) ?></p>
                     </div>
                 <?php endif; ?>
                 <?php if (!empty($dossier['budget_estime'])): ?>
                     <div>
-                        <p class="text-xs uppercase tracking-wide text-gray-500 mb-1">💰 Budget estimé</p>
+                        <p class="text-xs uppercase tracking-wide text-gray-500 mb-1">Budget estimé</p>
                         <p class="text-gray-800"><?= number_format((float) $dossier['budget_estime'], 0, ',', ' ') ?> XOF</p>
                     </div>
                 <?php endif; ?>
@@ -130,18 +130,42 @@ $libellesStatut = [
 
         <!-- Description -->
         <div>
-            <p class="text-xs uppercase tracking-wide text-gray-500 mb-2">📝 Description</p>
+            <p class="text-xs uppercase tracking-wide text-gray-500 mb-2">Description</p>
             <p class="text-gray-800 whitespace-pre-line leading-relaxed"><?= htmlspecialchars($dossier['description']) ?></p>
         </div>
 
     </article>
 
     <!-- ============================================ -->
+    <!-- BLOC IA : suggestion de catégorie (Claude)    -->
+    <!-- ============================================ -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+        <h2 class="text-lg font-semibold text-gray-900 mb-3">Assistant IA</h2>
+
+        <?php if (!empty($dossier['categorie_suggeree_nom'])): ?>
+            <p class="text-sm text-gray-800 mb-3">
+                Catégorie suggérée :
+                <span class="bg-purple-100 text-purple-800 px-2 py-1 rounded font-medium">
+                    <?= htmlspecialchars($dossier['categorie_suggeree_nom']) ?>
+                </span>
+                <span class="text-gray-400 text-xs">(à valider par vous)</span>
+            </p>
+        <?php else: ?>
+            <p class="text-sm text-gray-500 mb-3">Aucune suggestion pour l'instant.</p>
+        <?php endif; ?>
+
+        <form method="POST" action="<?= $base ?>/agent/soumissions/<?= $dossier['id_soumission'] ?>/categoriser">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
+            <button type="submit" class="btn-secondary">Suggérer une catégorie (IA)</button>
+        </form>
+    </div>
+
+    <!-- ============================================ -->
     <!-- BLOC 2 : ACTIONS D'INSTRUCTION                -->
     <!-- (boutons selon la machine à états)            -->
     <!-- ============================================ -->
     <div class="bg-white rounded-lg shadow-md p-6 mb-6">
-        <h2 class="text-lg font-semibold text-gray-900 mb-4">⚙️ Actions d'instruction</h2>
+        <h2 class="text-lg font-semibold text-gray-900 mb-4">Actions d'instruction</h2>
 
         <?php if ($dossier['statut'] === 'soumis'): ?>
             <!-- Dossier nouveau : prendre en charge OU rejeter -->
@@ -149,12 +173,12 @@ $libellesStatut = [
                 <form method="POST" action="<?= $base ?>/agent/soumissions/<?= $dossier['id_soumission'] ?>/traiter">
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
                     <input type="hidden" name="action" value="prendre_en_charge">
-                    <button type="submit" class="btn-primary">📥 Prendre en charge</button>
+                    <button type="submit" class="btn-primary">Prendre en charge</button>
                 </form>
                 <form method="POST" action="<?= $base ?>/agent/soumissions/<?= $dossier['id_soumission'] ?>/traiter">
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
                     <input type="hidden" name="action" value="rejeter">
-                    <button type="submit" class="btn-danger">✖ Rejeter</button>
+                    <button type="submit" class="btn-danger">Rejeter</button>
                 </form>
             </div>
 
@@ -171,19 +195,19 @@ $libellesStatut = [
                             <option value="<?= $serv['id_service'] ?>"><?= htmlspecialchars($serv['nom']) ?></option>
                         <?php endforeach; ?>
                     </select>
-                    <button type="submit" class="btn-primary">📤 Affecter</button>
+                    <button type="submit" class="btn-primary">Affecter</button>
                 </div>
             </form>
             <form method="POST" action="<?= $base ?>/agent/soumissions/<?= $dossier['id_soumission'] ?>/traiter">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
                 <input type="hidden" name="action" value="rejeter">
-                <button type="submit" class="btn-danger">✖ Rejeter</button>
+                <button type="submit" class="btn-danger">Rejeter</button>
             </form>
 
         <?php else: ?>
             <!-- Aucun statut actionnable par l'agent -->
             <p class="text-gray-600 text-sm">
-                ℹ️ Ce dossier est au statut «&nbsp;<strong><?= htmlspecialchars($libellesStatut[$dossier['statut']] ?? $dossier['statut']) ?></strong>&nbsp;».
+                Ce dossier est au statut «&nbsp;<strong><?= htmlspecialchars($libellesStatut[$dossier['statut']] ?? $dossier['statut']) ?></strong>&nbsp;».
                 Aucune action d'instruction n'est disponible à ce stade.
             </p>
         <?php endif; ?>
@@ -193,7 +217,7 @@ $libellesStatut = [
     <!-- BLOC 3 : TIMELINE DE L'HISTORIQUE             -->
     <!-- ============================================ -->
     <div class="bg-white rounded-lg shadow-md p-6">
-        <h2 class="text-lg font-semibold text-gray-900 mb-4">🕓 Historique du dossier</h2>
+        <h2 class="text-lg font-semibold text-gray-900 mb-4">Historique du dossier</h2>
 
         <?php if (empty($historique)): ?>
             <p class="text-gray-500 text-sm">
